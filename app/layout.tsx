@@ -4,6 +4,7 @@ import { Header } from "@/components/header";
 import { Rss } from "lucide-react";
 import { site } from "@/lib/site";
 import "./globals.css";
+import "./showcase.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),

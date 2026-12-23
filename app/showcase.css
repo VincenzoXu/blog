@@ -1,0 +1,330 @@
+.scene-picker {
+  margin-top: 24px;
+  display: flex;
+  gap: 8px;
+  width: fit-content;
+}
+.scene-picker button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  padding: 7px 13px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper) 80%, transparent);
+  color: var(--secondary);
+  border-radius: 24px;
+}
+.scene-picker button[aria-pressed="true"] {
+  color: var(--paper);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.scene-picker button:hover {
+  border-color: var(--ink);
+}
+.project-cover {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 2 / 1;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  container-type: inline-size;
+}
+.project-cover > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: blur(5px) brightness(0.87);
+  transform: scale(1.07);
+}
+.mini-postcard,
+.mini-palette {
+  position: relative;
+  color: #314252;
+  padding: 2cqw;
+  background: #fffaf1;
+  box-shadow: 0 2cqw 6cqw #1719254d;
+  border-radius: 0.5cqw;
+}
+.mini-postcard {
+  transform: rotate(-7deg);
+  width: 50%;
+  text-align: center;
+}
+.mini-postcard img {
+  width: 100%;
+}
+.mini-postcard span {
+  display: block;
+  font:
+    italic 2.65cqw/1.1 Georgia,
+    serif;
+  margin-top: 1.5cqw;
+}
+.mini-palette {
+  display: flex;
+  width: 62%;
+  aspect-ratio: 2.5;
+  transform: rotate(5deg);
+}
+.mini-palette i {
+  flex: 1;
+}
+.journal-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 42%) 1fr;
+  align-items: center;
+  gap: clamp(32px, 6vw, 88px);
+  padding-block: 40px;
+  scroll-margin-top: 24px;
+}
+.journal-image {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.65;
+  overflow: hidden;
+  border-radius: 12px;
+  cursor: zoom-in;
+}
+.lightbox {
+  width: min(92%, 910px);
+  margin: auto;
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.lightbox::backdrop {
+  background: #0b171fcc;
+  backdrop-filter: blur(8px);
+}
+.studio-picker {
+  display: flex;
+  flex-wrap: wrap;
+  margin-block: 26px 36px;
+  gap: 10px;
+}
+.studio-picker button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 14px 5px 5px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--secondary);
+}
+.studio-picker img {
+  width: 52px;
+  height: 36px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.studio-picker button[aria-pressed="true"],
+.studio-picker button:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.studio-picker svg {
+  position: absolute;
+  left: 42px;
+  bottom: 3px;
+  border-radius: 50%;
+  background: var(--ink);
+  padding: 2px;
+  color: var(--paper);
+}
+.palette {
+  width: min(100%, 720px);
+  margin: auto;
+}
+.swatch {
+  min-width: 0;
+  flex: 1;
+  background: color-mix(in srgb, var(--line) 42%, transparent);
+  color: var(--ink);
+  font-size: clamp(11px, 2.4vw, 15px);
+}
+.swatch span {
+  height: clamp(72px, 13vw, 120px);
+}
+.swatch:focus-visible {
+  outline-offset: -3px;
+}
+.swatch code {
+  display: block;
+  padding-block: 15px;
+}
+.postcard-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 295px;
+  align-items: center;
+  gap: clamp(25px, 4vw, 58px);
+}
+.card-desk {
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--line) 58%, var(--paper));
+  padding: 6% 8%;
+}
+.card-desk canvas {
+  width: 100%;
+  aspect-ratio: 4/3;
+  box-shadow:
+    0 8px 24px #15293824,
+    0 1px 3px #15293814;
+}
+.card-desk canvas,
+.card-desk img {
+  grid-area: 1 / 1;
+  min-width: 0;
+  width: 100%;
+}
+.card-form label {
+  font-size: 15px;
+  font-weight: 600;
+}
+.card-form textarea,
+.card-form input {
+  width: 100%;
+  display: block;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 9px;
+  padding: 12px;
+  margin-block: 8px;
+  resize: vertical;
+  line-height: 1.7;
+}
+.card-form textarea {
+  min-height: 116px;
+}
+.download-card {
+  margin-top: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px;
+  color: var(--paper);
+  background: var(--ink);
+  width: 100%;
+  border-radius: 9px;
+  font-weight: 500;
+}
+.download-card[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: wait;
+}
+.download-card:hover {
+  opacity: 0.85;
+}
+
+@media (max-width: 820px) {
+  .journal-entry {
+    grid-template-columns: 40% 1fr;
+    gap: 26px;
+  }
+  .journal-image {
+    aspect-ratio: 1.16;
+  }
+  .postcard-workspace {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 639px) {
+  .scene-picker {
+    margin-top: 18px;
+    gap: 7px;
+  }
+  .scene-picker button {
+    font-size: 12px;
+    padding: 7px 11px;
+    gap: 5px;
+  }
+  .journal-entry {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding-block: 28px;
+  }
+  .journal-image {
+    aspect-ratio: 1.65;
+  }
+  .studio-picker {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-block: 20px 26px;
+  }
+  .studio-picker button {
+    font-size: 13px;
+    padding-right: 4px;
+    gap: 7px;
+  }
+  .studio-picker img {
+    width: 40px;
+    height: 30px;
+  }
+  .studio-picker svg {
+    left: 32px;
+  }
+  .card-desk {
+    padding: 5%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes scenery-in {
+    from {
+      opacity: 0;
+      translate: 8px 4px;
+    }
+  }
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      translate: 0 7px;
+    }
+  }
+  .landscape {
+    animation: scenery-in 0.6s ease-out both;
+  }
+  .hero .shell,
+  .lightbox[open],
+  .search-dialog[open],
+  .palette {
+    animation: panel-in 0.32s ease-out;
+  }
+  .scene-picker button,
+  .studio-picker button {
+    transition:
+      background-color 0.22s,
+      color 0.22s,
+      border-color 0.22s;
+  }
+  .section-title svg,
+  .post-row > svg,
+  .mini-postcard,
+  .mini-palette {
+    transition: transform 0.35s ease;
+  }
+  .section-title a:hover svg {
+    transform: translateX(4px);
+  }
+  .post-row:hover > svg {
+    transform: translate(3px, -3px);
+  }
+  .project-link:is(:hover, :focus-visible) :is(.mini-postcard, .mini-palette) {
+    transform: rotate(0) scale(1.06);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::after,
+  *::before {
+    transition-duration: 0s !important;
+  }
+}

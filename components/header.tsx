@@ -10,6 +10,8 @@ import { site } from "@/lib/site";
 const navigation = [
   ["/", "首页"],
   ["/posts", "文章"],
+  ["/projects", "项目"],
+  ["/life", "生活"],
   ["/about", "关于"],
 ];
 
@@ -45,7 +47,7 @@ export function Header() {
 
   return (
     <header className="border-b border-line">
-      <div className="shell flex h-[70px] items-center justify-between md:h-20">
+      <div className="shell site-bar flex h-[70px] items-center justify-between md:h-20">
         <Link
           href="/"
           className="brand flex items-center gap-1.5 font-serif text-[24px] font-bold tracking-tight sm:gap-2.5 sm:text-[29px]"
@@ -57,8 +59,8 @@ export function Header() {
           </svg>
           {site.name}
         </Link>
-        <div className="flex items-center gap-3 sm:gap-7">
-          <nav aria-label="主导航" className="flex gap-4 sm:gap-9">
+        <div className="navigation flex items-center gap-3 sm:gap-5 md:gap-7">
+          <nav aria-label="主导航" className="flex gap-4 sm:gap-5 md:gap-9">
             {navigation.map(([href, label]) => {
               const active = href === "/" ? current === href : current.startsWith(href);
               return (

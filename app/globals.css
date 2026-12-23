@@ -104,14 +104,15 @@ body:has(dialog[open]) {
   align-items: center;
   height: clamp(310px, 25vw, 380px);
 }
-.hero::before {
-  content: "";
+.landscape {
   position: absolute;
   inset: 0;
-  background: url("/images/lake.webp") center bottom / 100% 100% no-repeat;
+  background-position: center bottom;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
   mask-image: linear-gradient(to right, transparent 32%, black 52%);
 }
-.dark .hero::before {
+.dark .landscape {
   opacity: 0.69;
   filter: brightness(0.78) saturate(0.78);
 }
@@ -379,7 +380,7 @@ body:has(dialog[open]) {
   }
 }
 @media (min-width: 1700px) {
-  .hero::before {
+  .landscape {
     background-size: 1700px 100%;
     mask-image: linear-gradient(
       to left,
@@ -394,7 +395,7 @@ body:has(dialog[open]) {
   .shell {
     width: 89%;
   }
-  .hero::before {
+  .landscape {
     background-size: 1080px auto;
     background-position: left calc(50% + 26px) bottom;
     mask-image: linear-gradient(to right, transparent 36%, black 56%);
@@ -409,10 +410,10 @@ body:has(dialog[open]) {
 @media (max-width: 767px) {
   .hero {
     display: block;
-    padding-top: 44px;
-    height: clamp(365px, 65vw, 415px);
+    padding-top: 36px;
+    height: clamp(400px, 71vw, 485px);
   }
-  .hero::before {
+  .landscape {
     background-size: max(148%, 755px) auto;
     background-position: 100% 100%;
     mask-image: none;
@@ -434,11 +435,30 @@ body:has(dialog[open]) {
   .hero h1 {
     font-size: clamp(26px, 8vw, 42px);
   }
+  .site-bar {
+    height: 102px;
+    padding-top: 7px;
+    padding-bottom: 5px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: 1fr auto;
+  }
+  .navigation {
+    display: contents;
+  }
+  .navigation nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: space-between;
+  }
+  .navigation .icon-button {
+    width: 40px;
+  }
   .brand {
-    font-size: clamp(18px, 5.2vw, 24px);
+    font-size: 24px;
   }
   .brand svg {
-    width: 26px;
+    width: 32px;
   }
   .hero p {
     font-size: 14px;
@@ -494,9 +514,6 @@ body:has(dialog[open]) {
   }
 }
 @media (max-width: 350px) {
-  .brand svg {
-    display: none;
-  }
   .archive-category {
     font-size: 14px;
   }

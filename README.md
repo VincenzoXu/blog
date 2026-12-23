@@ -24,10 +24,19 @@ pnpm dev
 
 ## 换成自己的内容
 
-- 在 `lib/site.ts` 修改作者名、站点描述。
-- 在 `app/page.tsx` 修改首页介绍，在 `app/about/page.tsx` 修改关于页。
-- `app/globals.css` 定义配色和排版，`public/images` 存放首页插画和文章配图。
+- 在 `lib/site.ts` 修改作者名、站点描述和首页介绍，在 `app/about/page.tsx` 修改关于页。
+- `app/globals.css` 定义配色和排版，`app/showcase.css` 定义项目、手记和交互动效。动效尊重系统的减少动态效果偏好。
+- 首页的雪山、海岸和松林插画位于 `public/images`，切换选项在 `components/scenery.tsx` 中维护。访客选择的风景保存在当前浏览器。
 - `content/posts` 里的四篇都是示例，可以修改或删除。所有该目录下的 MDX 文件都会发布，包括日期写在未来的文章。草稿请放在目录外。
+
+## 项目与生活手记
+
+- 在 `content/projects.ts` 添加作品，填写标题、简介、访问链接、封面和技术栈。首页显示前两个项目，`/projects` 展示完整列表。
+- 在 `content/life.ts` 添加手记。现有四条是示例。每条手记包含唯一的英文短名 `id`、日期、标题、短文、插画路径、替代文字和五个 HEX 色值。图片使用 `public/images` 下的本地文件，路径从 `/images/` 开始。首页展示日期最近的三条。
+- 在 `/life` 点击插画可放大浏览，用左右方向键切图，Esc 关闭。点击「做成明信片」直接使用该条手记的插画和短文。
+- 在 `/projects/postcard` 修改寄语和署名后，可保存 1440 × 1080 的 PNG。寄语最多 52 个字符，署名最多 18 个字符。图片由浏览器生成，输入内容不会上传或持久保存。
+- 在 `/projects/palette` 点击色块复制配色。两个工具均可通过 `?entry=evening-tide` 指定默认插画。色值在手记中手工维护，更换图片时记得同步更新。
+- 文章搜索和 RSS 仍只收录 `content/posts` 中的文章。
 
 ## 写第一篇文章
 

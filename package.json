@@ -1,6 +1,6 @@
 {
   "name": "siren-blog",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "packageManager": "pnpm@12.16.1",
   "engines": {
