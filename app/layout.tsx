@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Header } from "@/components/header";
-import { listPosts } from "@/lib/posts";
+import { Rss } from "lucide-react";
 import { site } from "@/lib/site";
 import "./globals.css";
 
@@ -10,7 +10,12 @@ export const metadata: Metadata = {
   title: { default: `${site.name} 的个人博客`, template: `%s · ${site.name}` },
   description: site.description,
   authors: [{ name: site.name }],
-  openGraph: { type: "website", siteName: site.name, locale: "zh_CN", images: ["/images/mountains.webp"] },
+  openGraph: {
+    type: "website",
+    siteName: site.name,
+    locale: "zh_CN",
+    images: ["/images/mountains.webp"],
+  },
 };
 
 const themeScript = `try{document.documentElement.classList.toggle("dark",localStorage.getItem("theme")==="dark")}catch{}`;
@@ -18,13 +23,30 @@ const themeScript = `try{document.documentElement.classList.toggle("dark",localS
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="zh-CN" suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
+      <head>
+        <link
+          rel="alternate"
+          type="application/rss+xml"
+          title={`${site.name} 的个人博客`}
+          href="/rss.xml"
+        />
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="flex min-h-dvh flex-col">
-        <Header posts={await listPosts()} />
+        <Header />
         <main className="flex-1">{children}</main>
         <footer className="shell mt-16 flex justify-between border-t border-line py-8 text-sm text-muted">
-          <span>© {new Date().getFullYear()} {site.name}</span>
-          <Link href="/about" className="hover:text-ink">关于本站</Link>
+          <span>
+            © {new Date().getFullYear()} {site.name}
+          </span>
+          <div className="flex gap-5">
+            <a href="/rss.xml" className="inline-flex items-center gap-1.5 hover:text-accent">
+              <Rss size={15} /> RSS 订阅
+            </a>
+            <Link href="/about" className="hover:text-ink">
+              关于本站
+            </Link>
+          </div>
         </footer>
       </body>
     </html>

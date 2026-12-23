@@ -1,4 +1,4 @@
-# Siren 的个人博客
+# Siren Xu 的个人博客
 
 Next.js App Router、TypeScript、Tailwind CSS 和本地 MDX。文章在构建时生成静态页面，代码块使用 Shiki 高亮。
 
@@ -13,12 +13,14 @@ pnpm dev
 
 打开 [本地首页](http://localhost:3000)。停止开发服务器可用 Ctrl+C。
 
-| 命令 | 用途 |
-| --- | --- |
-| `pnpm lint` | 检查代码规范 |
-| `pnpm typecheck` | 生成路由类型并检查 TypeScript |
-| `pnpm build` | 构建生产版本，检查所有文章能否编译 |
-| `pnpm start` | 构建完成后在本地运行生产版本 |
+| 命令                | 用途                                   |
+| ------------------- | -------------------------------------- |
+| `pnpm lint`         | 检查代码规范                           |
+| `pnpm format:check` | 检查 Prettier 格式，不修改文件         |
+| `pnpm format`       | 按项目配置格式化源码、样式、文章和文档 |
+| `pnpm typecheck`    | 生成路由类型并检查 TypeScript          |
+| `pnpm build`        | 构建生产版本，检查所有文章能否编译     |
+| `pnpm start`        | 构建完成后在本地运行生产版本           |
 
 ## 换成自己的内容
 
@@ -36,6 +38,7 @@ pnpm dev
 title: 我的第一篇文章
 date: "2026-12-23"
 category: 技术笔记
+tags: [Next.js, MDX]
 description: 在这里写一句简短的摘要。
 cover: /images/mountains.webp
 ---
@@ -49,9 +52,34 @@ cover: /images/mountains.webp
 <Note>这是一段提示。</Note>
 ```
 
-除 `cover` 外，上述字段均必填。日期使用 YYYY-MM-DD，封面路径从 `public` 目录算起，未填时使用默认山景。文章按日期降序排列，首页显示前三篇。阅读时间根据正文长度估算。搜索匹配标题、摘要和分类。
+除 `cover` 和 `tags` 外，上述字段均必填。日期使用 YYYY-MM-DD，封面路径从 `public` 目录算起，未填时使用默认山景。文章按日期降序排列，首页显示前三篇。阅读时间根据正文长度估算。
 
 正文可以使用常规 Markdown 和已注册的 MDX 组件。组件与代码语言列表见 `components/article-body.tsx`。MDX 会执行 JavaScript，只放入自己编写或检查过的文件。
+
+## 阅读与订阅
+
+- Markdown 的二级和三级标题自动生成目录。宽屏会在右侧显示当前章节，窄屏可在正文上方展开目录。
+- 每篇文章选择一个分类，可以有多个标签。文章列表支持组合筛选，复制地址即可分享筛选结果。再次点击已选标签会取消选择。
+- 搜索框打开时加载 `/search-index.json`。输入空格分隔的关键词，匹配全部关键词的文章会按标题、元数据、正文的命中情况排序。正文索引包括代码块，不包含 MDX 表达式或组件属性。
+- 页脚的 [RSS 订阅](/rss.xml) 提供文章摘要和原文链接。构建时会同步刷新订阅源、全文索引和站点地图。生产环境请检查 `SITE_URL`。
+
+## 启用文章评论（可选）
+
+[GitHub Discussions](https://docs.github.com/en/discussions/quickstart) 是仓库里的讨论区。[Giscus](https://giscus.app/zh-CN) 将每篇文章的评论保存为一个公开讨论帖。访客可直接阅读，留言需要通过 GitHub 授权。未配置时页面不会加载评论组件。
+
+1. 在 GitHub 新建一个公开仓库，例如 `blog-comments`。它可以专门存评论，博客源码仓库可以保持私有。
+2. 在评论仓库的 Settings → General → Features 中启用 Discussions，再为这个仓库安装 [Giscus GitHub App](https://github.com/apps/giscus)。
+3. 打开 [Giscus 配置页](https://giscus.app/zh-CN)，输入 `用户名/blog-comments`，按 pathname 严格匹配，选择 Announcements 或其他讨论分类。
+4. 将配置页生成的四个公开值按下表填入项目根目录的 `.env.local`。部署时将同名变量加入 Vercel 构建环境。无需填写 GitHub 令牌。
+
+| Giscus 字段        | 环境变量             |
+| ------------------ | -------------------- |
+| `data-repo`        | `GISCUS_REPO`        |
+| `data-repo-id`     | `GISCUS_REPO_ID`     |
+| `data-category`    | `GISCUS_CATEGORY`    |
+| `data-category-id` | `GISCUS_CATEGORY_ID` |
+
+5. 重启开发服务器或重新部署。第一次有人留言或回应时，Giscus 会为当前文章创建讨论帖。文章改名时请保留文件名，避免评论关联的路径变化。
 
 ## Git 推送后自动部署到 Vercel
 
