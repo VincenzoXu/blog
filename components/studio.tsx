@@ -7,6 +7,7 @@ import Image from "next/image";
 import { ArrowLeft, Check, Copy } from "lucide-react";
 import { moments, type Moment } from "@/content/life";
 import { Postcard } from "./postcard";
+import { publicPath } from "@/lib/site";
 
 function Palette({ entry }: { entry: Moment }) {
   const [message, setMessage] = useState("点击色块，复制 HEX 色值。");
@@ -22,7 +23,7 @@ function Palette({ entry }: { entry: Moment }) {
     <section className="palette" aria-label="风景色卡">
       <Image
         className="aspect-[1.8] w-full rounded-t-xl object-cover"
-        src={entry.image}
+        src={publicPath(entry.image)}
         alt={entry.alt}
         width={960}
         height={600}
@@ -69,7 +70,7 @@ function Workspace({ mode, initial }: { mode: Mode; initial: Moment }) {
             aria-pressed={entry.id === selected.id}
             onClick={() => select(entry)}
           >
-            <Image alt="" width={100} height={64} src={entry.image} />
+            <Image alt="" width={100} height={64} src={publicPath(entry.image)} />
             <span>{entry.title}</span>
             {entry.id === selected.id && <Check aria-hidden size={15} />}
           </button>

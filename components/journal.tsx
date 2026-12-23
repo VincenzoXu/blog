@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Mail, Maximize2, X } from "lucide-react";
 import type { Moment } from "@/content/life";
+import { publicPath } from "@/lib/site";
 
 export function Journal({ entries }: { entries: Moment[] }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -27,7 +28,7 @@ export function Journal({ entries }: { entries: Moment[] }) {
             >
               <Image
                 alt={entry.alt}
-                src={entry.image}
+                src={publicPath(entry.image)}
                 width={720}
                 height={450}
                 className="size-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105"
@@ -75,7 +76,7 @@ export function Journal({ entries }: { entries: Moment[] }) {
           </button>
           <Image
             key={current.id}
-            src={current.image}
+            src={publicPath(current.image)}
             width={1200}
             height={750}
             alt={current.alt}

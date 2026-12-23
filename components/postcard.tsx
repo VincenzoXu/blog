@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Download } from "lucide-react";
 import type { Moment } from "@/content/life";
+import { publicPath } from "@/lib/site";
 
 function drawCard(
   canvas: HTMLCanvasElement,
@@ -110,7 +111,7 @@ export function Postcard({ entry }: { entry: Moment }) {
       setLoaded({ image, src: entry.image });
     };
     image.onerror = () => setFailure("插画加载失败，请换一幅画或刷新页面。");
-    image.src = entry.image;
+    image.src = publicPath(entry.image);
     return () => {
       image.onload = null;
       image.onerror = null;

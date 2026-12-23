@@ -13,14 +13,15 @@ pnpm dev
 
 打开 [本地首页](http://localhost:3000)。停止开发服务器可用 Ctrl+C。
 
-| 命令                | 用途                                   |
-| ------------------- | -------------------------------------- |
-| `pnpm lint`         | 检查代码规范                           |
-| `pnpm format:check` | 检查 Prettier 格式，不修改文件         |
-| `pnpm format`       | 按项目配置格式化源码、样式、文章和文档 |
-| `pnpm typecheck`    | 生成路由类型并检查 TypeScript          |
-| `pnpm build`        | 构建生产版本，检查所有文章能否编译     |
-| `pnpm start`        | 构建完成后在本地运行生产版本           |
+| 命令                | 用途                                           |
+| ------------------- | ---------------------------------------------- |
+| `pnpm lint`         | 检查代码规范                                   |
+| `pnpm format:check` | 检查 Prettier 格式，不修改文件                 |
+| `pnpm format`       | 按项目配置格式化源码、样式、文章和文档         |
+| `pnpm typecheck`    | 生成路由类型并检查 TypeScript                  |
+| `pnpm build`        | 构建生产版本，检查所有文章能否编译             |
+| `pnpm start`        | 在本地运行默认模式构建出的 Next.js 服务        |
+| `pnpm check:pages`  | 检查 GitHub Pages 静态导出的链接、资源和订阅源 |
 
 ## 换成自己的内容
 
@@ -90,7 +91,49 @@ cover: /images/mountains.webp
 
 5. 重启开发服务器或重新部署。第一次有人留言或回应时，Giscus 会为当前文章创建讨论帖。文章改名时请保留文件名，避免评论关联的路径变化。
 
-## Git 推送后自动部署到 Vercel
+## 切换部署模式
+
+两种模式都运行 `pnpm build`。通过构建环境变量选择目标，无需切换分支。环境变量示例见 [`.env.example`](.env.example)。
+
+| 构建环境              | `DEPLOY_TARGET` | `SITE_URL`                            | 构建产物                        |
+| --------------------- | --------------- | ------------------------------------- | ------------------------------- |
+| 本地开发或 Vercel     | 留空或 `vercel` | 可选，例如 `https://blog.example.com` | `.next/`，保留 Next.js 图片优化 |
+| GitHub Pages 个人站点 | `github-pages`  | `https://username.github.io`          | `out/`                          |
+| GitHub Pages 项目站点 | `github-pages`  | `https://username.github.io/blog`     | `out/`，资源自动加上 `/blog`    |
+
+`SITE_URL` 是最终公开地址。Pages 模式从地址自动推导子目录，启用目录式 URL，使用本地原图。切换模式、仓库名或域名后需重新构建。写文章时仍可使用 `/images/...` 和 `/posts/...`，不要手动加仓库名前缀。在组件中用 `next/link` 跳转页面，裸链接、图片路径和 fetch 请求使用 `lib/site.ts` 的 `publicPath`。
+
+### GitHub Pages 自动部署
+
+1. 在 GitHub 创建或选择仓库，关联本地仓库。当前分支为 `master`，工作流兼容名为 `master` 或 `main` 的默认分支。
+2. 在仓库 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。首次启用 Pages 需要有仓库管理权限。
+3. 将包含 [`.github/workflows/pages.yml`](.github/workflows/pages.yml) 的代码推送到默认分支。若已提前推送，可在 **Actions → Deploy blog to GitHub Pages → Run workflow** 选择默认分支手动运行。
+4. 工作流从 Pages 读取公开地址，按锁文件安装依赖，生成并检查 `out/`，检查通过后仅发布该目录。在 Actions 的部署记录中可查看站点地址。使用内置的 `GITHUB_TOKEN`，无需额外创建令牌。
+
+在 **Settings → Secrets and variables → Actions → Variables** 添加可选的仓库变量：
+
+- `DEPLOY_TARGET` 默认是 `github-pages`。设为 `vercel` 可跳过 Pages 工作流，已发布的网站不会被删除。Vercel 的 Git 集成独立运行，如果两边均已启用，同一次推送可以分别部署到两个平台。
+- 需要评论时，添加上文的四个 `GISCUS_*` 变量。GitHub Actions 不读取本机的 `.env.local`。评论按页面路径关联，域名相同或不同都可能因路径前缀变化而对应不同讨论帖。
+
+本地可在 PowerShell 中模拟 Pages 子目录构建，替换示例网址即可。以下命令只影响当前终端。
+
+```powershell
+$env:DEPLOY_TARGET = "github-pages"
+$env:SITE_URL = "https://username.github.io/blog"
+pnpm build
+pnpm check:pages
+```
+
+预览时用静态 HTTP 服务器把 `out/` 挂载在与站点地址相同的路径下，例如 `/blog/`。若只想从本地根目录预览，把 `SITE_URL` 设为 `http://localhost:4173` 后重新构建，运行 `pnpm dlx serve out -l 4173`。静态导出不使用 `pnpm start`。
+
+恢复本地默认模式时，打开新终端或运行以下命令。如果在 `.env.local` 中也设置了这两个值，请同步调整。
+
+```powershell
+Remove-Item Env:DEPLOY_TARGET, Env:SITE_URL -ErrorAction SilentlyContinue
+pnpm build
+```
+
+### Vercel 自动部署
 
 本项目使用 Vercel 的 Git 集成。`vercel.json` 已设置安装、构建命令和 Git 部署开关。首次上线需要关联远程仓库与 Vercel 项目。
 

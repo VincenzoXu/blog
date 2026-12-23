@@ -2,7 +2,7 @@
 
 import { MountainSnow, Trees, Waves } from "lucide-react";
 import { useSyncExternalStore } from "react";
-import { site } from "@/lib/site";
+import { publicPath, site } from "@/lib/site";
 
 const scenes = [
   { id: "lake", label: "雪山", Icon: MountainSnow },
@@ -49,7 +49,7 @@ export function Scenery() {
         key={scene}
         className="landscape"
         aria-hidden
-        style={{ backgroundImage: `url(/images/${scene}.webp)` }}
+        style={{ backgroundImage: `url("${publicPath(`/images/${scene}.webp`)}")` }}
       />
       <div className="shell relative">
         <h1 className="font-serif font-bold tracking-tight">

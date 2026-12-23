@@ -3,6 +3,7 @@ import Image from "next/image";
 import { ArrowUpRight, Clock3 } from "lucide-react";
 import type { Post } from "@/lib/posts";
 import { archiveUrl } from "@/lib/archive";
+import { publicPath } from "@/lib/site";
 
 export function PostMeta({ post, linked = false }: { post: Post; linked?: boolean }) {
   return (
@@ -39,7 +40,7 @@ export function PostList({ posts }: { posts: Post[] }) {
           <Link href={`/posts/${post.slug}`} className="post-row group">
             <div className="post-cover">
               <Image
-                src={post.cover}
+                src={publicPath(post.cover)}
                 alt=""
                 width={480}
                 height={300}

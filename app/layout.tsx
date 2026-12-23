@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Header } from "@/components/header";
 import { Rss } from "lucide-react";
-import { site } from "@/lib/site";
+import { publicPath, site } from "@/lib/site";
 import "./globals.css";
 import "./showcase.css";
 
@@ -29,7 +29,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           rel="alternate"
           type="application/rss+xml"
           title={`${site.name} 的个人博客`}
-          href="/rss.xml"
+          href={publicPath("/rss.xml")}
         />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
@@ -41,7 +41,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             © {new Date().getFullYear()} {site.name}
           </span>
           <div className="flex gap-5">
-            <a href="/rss.xml" className="inline-flex items-center gap-1.5 hover:text-accent">
+            <a
+              href={publicPath("/rss.xml")}
+              className="inline-flex items-center gap-1.5 hover:text-accent"
+            >
               <Rss size={15} /> RSS 订阅
             </a>
             <Link href="/about" className="hover:text-ink">

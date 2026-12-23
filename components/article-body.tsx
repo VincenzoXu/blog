@@ -7,6 +7,7 @@ import GithubSlugger from "github-slugger";
 import type { Root } from "mdast";
 import { toString } from "mdast-util-to-string";
 import { visit } from "unist-util-visit";
+import { publicPath } from "@/lib/site";
 import { TableOfContents, type Section } from "./table-of-contents";
 
 function Note({ children }: { children: ReactNode }) {
@@ -15,8 +16,13 @@ function Note({ children }: { children: ReactNode }) {
 
 export async function ArticleBody({ source }: { source: string }) {
   const sections: Section[] = [];
-  function collectSections() {
+  function prepareArticle() {
     return (tree: Root) => {
+      visit(tree, (node) => {
+        if (node.type === "link" || node.type === "image" || node.type === "definition") {
+          node.url = publicPath(node.url);
+        }
+      });
       const slugger = new GithubSlugger();
       visit(tree, "heading", (heading) => {
         const { depth } = heading;
@@ -34,7 +40,7 @@ export async function ArticleBody({ source }: { source: string }) {
   // MDX can run JavaScript. Only compile trusted files from the repository.
   const { default: Content } = await evaluate(source, {
     ...runtime,
-    remarkPlugins: [remarkGfm, collectSections],
+    remarkPlugins: [remarkGfm, prepareArticle],
     rehypePlugins: [
       [
         rehypeShiki,

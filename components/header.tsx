@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { Moon, Search, Sun, X } from "lucide-react";
 import { searchPosts, type SearchEntry } from "@/lib/search";
-import { site } from "@/lib/site";
+import { publicPath, site } from "@/lib/site";
 
 const navigation = [
   ["/", "首页"],
@@ -37,7 +37,7 @@ export function Header() {
     if (index) return;
     setFailed(false);
     try {
-      const response = await fetch("/search-index.json");
+      const response = await fetch(publicPath("/search-index.json"));
       if (!response.ok) throw new Error("搜索索引不可用");
       setIndex(await response.json());
     } catch {

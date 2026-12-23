@@ -3,6 +3,7 @@ import Image from "next/image";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { projects } from "@/content/projects";
 import { moments } from "@/content/life";
+import { publicPath } from "@/lib/site";
 
 export function SectionTitle({ title, href, more }: { title: string; href: string; more: string }) {
   return (
@@ -29,7 +30,7 @@ export function ProjectList({ featured = false }: { featured?: boolean }) {
           <Link className="project-link group block" href={project.href}>
             <div className="project-cover" aria-hidden>
               <Image
-                src={project.image}
+                src={publicPath(project.image)}
                 alt=""
                 width={760}
                 height={475}
@@ -37,7 +38,7 @@ export function ProjectList({ featured = false }: { featured?: boolean }) {
               />
               {project.href === "/projects/postcard" && (
                 <div className="mini-postcard">
-                  <Image src={project.image} alt="" width={360} height={225} />
+                  <Image src={publicPath(project.image)} alt="" width={360} height={225} />
                   <span>Greetings from the coast</span>
                 </div>
               )}
@@ -72,7 +73,7 @@ export function LifePreview() {
           <Link href={`/life#${entry.id}`} className="group block">
             <div className="overflow-hidden rounded-xl">
               <Image
-                src={entry.image}
+                src={publicPath(entry.image)}
                 alt={entry.alt}
                 width={640}
                 height={400}

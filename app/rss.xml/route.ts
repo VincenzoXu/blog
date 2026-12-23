@@ -1,5 +1,5 @@
 import { listPosts } from "@/lib/posts";
-import { site } from "@/lib/site";
+import { pageUrl, site } from "@/lib/site";
 
 export const dynamic = "force-static";
 
@@ -15,7 +15,7 @@ function xml(value: string) {
 export async function GET() {
   const posts = await listPosts();
   const items = posts.map((post) => {
-    const url = xml(new URL(`/posts/${post.slug}`, site.url).href);
+    const url = xml(pageUrl(`/posts/${post.slug}`));
     return `<item>
       <title>${xml(post.title)}</title>
       <link>${url}</link>
@@ -30,10 +30,10 @@ export async function GET() {
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>${xml(site.name)} 的个人博客</title>
-    <link>${xml(site.url)}</link>
+    <link>${xml(pageUrl("/"))}</link>
     <description>${xml(site.description)}</description>
     <language>zh-CN</language>
-    <atom:link href="${xml(new URL("/rss.xml", site.url).href)}" rel="self" type="application/rss+xml" />
+    <atom:link href="${xml(site.url)}/rss.xml" rel="self" type="application/rss+xml" />
     ${items.join("\n    ")}
   </channel>
 </rss>`;
