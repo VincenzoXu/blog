@@ -1,0 +1,33 @@
+---
+title: 给常用的 Git 命令起个短名字
+date: "2026-12-01"
+category: 技术笔记
+description: 用三个简单的 Git 别名，快速查看改动、提交记录和暂存区。
+cover: /images/night.webp
+---
+
+在终端写文章时，我经常要回答三个问题。刚才改了哪些文件？这些文字已经加入暂存区了吗？上次修改又是什么时候？
+
+Git 自带别名功能。下面这三行只会修改当前仓库的配置，可以先在自己的博客里试试。
+
+```bash
+git config --local alias.st "status --short"
+git config --local alias.staged "diff --cached"
+git config --local alias.recent "log -5 --oneline"
+```
+
+## 提交之前
+
+先敲一次 `git st`，看一眼发生变化的文件。输出里每个路径前面都有两列状态。第一列代表暂存区，第二列代表工作区。两列都出现 M，说明加入暂存区之后又继续修改过这个文件。
+
+这时我会运行 `git staged`，从头读一遍即将提交的文字。切换到差异视图之后，原先混在长段落里不容易发现的错别字反而很显眼。
+
+## 下次打开仓库
+
+隔几天再回来，`git recent` 会列出最近五条提交。给提交写一个能说清楚改动的标题，几天后的自己就能少猜一次。
+
+如果有一个别名用不惯，可以单独移除它。
+
+```bash
+git config --local --unset alias.recent
+```

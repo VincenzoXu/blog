@@ -1,0 +1,169 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --paper: #faf9f6;
+  --ink: #1d2c36;
+  --secondary: #495660;
+  --muted: #64717a;
+  --line: #e1e3e1;
+  --accent: #db6a39;
+}
+.dark {
+  color-scheme: dark;
+  --paper: #141f27;
+  --ink: #edf0ea;
+  --secondary: #c4ced2;
+  --muted: #aab8bf;
+  --line: #30414b;
+  --accent: #f69564;
+}
+@theme inline {
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-secondary: var(--secondary);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-line: var(--line);
+  --font-serif: Georgia, "Songti SC", "STSong", "SimSun", serif;
+}
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+::selection { background: #eb976852; }
+button { cursor: pointer; }
+a, button { transition: color .18s; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.shell { width: min(85%, 1040px); margin-inline: auto; }
+.nav-link {
+  position: relative;
+  padding-block: 10px;
+  color: var(--secondary);
+  font-size: 15px;
+}
+.nav-link[aria-current] { color: var(--ink); font-weight: 600; }
+.nav-link[aria-current]::after {
+  content: "";
+  position: absolute;
+  bottom: 1px;
+  left: 15%;
+  width: 70%;
+  height: 2px;
+  border-radius: 4px;
+  background: var(--accent);
+}
+.icon-button { display: grid; place-items: center; width: 34px; height: 38px; flex-shrink: 0; }
+.icon-button:hover, .nav-link:hover { color: var(--accent); }
+.search-dialog {
+  margin: 15dvh auto auto;
+  width: min(540px, 92%);
+  border-radius: 16px;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: 0 15px 80px #10242a33;
+}
+.search-dialog::backdrop { background: #10202c66; backdrop-filter: blur(5px); }
+body:has(dialog[open]) { overflow: hidden; }
+.hero {
+  position: relative;
+  display: grid;
+  align-items: center;
+  height: clamp(310px, 25vw, 380px);
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/images/lake.webp") center bottom / 100% 100% no-repeat;
+  mask-image: linear-gradient(to right, transparent 32%, black 52%);
+}
+.dark .hero::before { opacity: .69; filter: brightness(.78) saturate(.78); }
+.hero h1 { font-size: clamp(42px, 4.2vw, 63px); line-height: 1.24; }
+.hero h1 span { font-size: 1.08em; }
+.hero h1 em { font-family: Georgia, serif; font-style: normal; }
+.hero p { font-size: clamp(16px, 1.25vw, 18px); letter-spacing: .025em; }
+.section-heading {
+  font-weight: 700;
+  font-size: 25px;
+  letter-spacing: .015em;
+}
+.post-row {
+  display: grid;
+  grid-template-columns: 20% minmax(0, 1fr) 26px;
+  gap: clamp(20px, 2.3vw, 34px);
+  padding-block: 28px;
+  align-items: center;
+}
+.post-cover { border-radius: 12px; overflow: hidden; aspect-ratio: 1.68; }
+.post-copy h2, .reading h1 { text-wrap: balance; }
+.category {
+  background: #e5eef2;
+  color: #355e76;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 6px;
+}
+.category[data-category="生活随笔"] { color: #98502c; background: #f9eadd; }
+.category[data-category="设计"] { color: #366455; background: #dfede5; }
+.dark .category { background: #2b485a; color: #c1e1f3; }
+.dark .category[data-category="生活随笔"] { color: #fddbc3; background: #553d30; }
+.dark .category[data-category="设计"] { color: #c1e4ce; background: #244639; }
+
+.reading { width: min(88%, 730px); margin: clamp(36px, 6vw, 80px) auto 0; }
+.prose { line-height: 1.95; font-size: 17px; overflow-wrap: anywhere; }
+.prose > * + * { margin-top: 1.25em; }
+.prose h2, .prose h3 { font-weight: 650; line-height: 1.5; margin: 1.75em 0 .6em; }
+.prose h2 { font-size: 1.45em; }
+.prose h3 { font-size: 1.2em; }
+.prose a { color: var(--accent); text-decoration: underline; text-underline-offset: .25em; }
+.prose ul, .prose ol { padding-left: 1.6em; }
+.prose ul { list-style: disc; }
+.prose ol { list-style: decimal; }
+.prose li { margin-top: .4em; }
+.prose blockquote { padding-left: 1em; border-left: 3px solid var(--accent); color: var(--secondary); }
+.prose .note { background: #dc783116; padding: 1em 1.2em; border-radius: 10px; }
+.prose :not(pre) > code { background: var(--line); padding: .16em .38em; border-radius: 4px; font-size: .88em; }
+.prose pre { font-size: 14px; overflow-x: auto; border-radius: 12px; padding: 20px; line-height: 1.8; }
+.prose table { width: 100%; text-align: left; font-size: .95em; }
+.prose th, .prose td { border: 1px solid var(--line); padding: .45em .8em; }
+.prose th { background: var(--line); }
+.prose img { border-radius: 10px; margin-inline: auto; }
+@media (min-width: 1700px) {
+  .hero::before { background-size: 1700px 100%; mask-image: linear-gradient(to left, transparent calc(50% - 850px), black calc(50% - 680px), black 48%, transparent 63%); }
+}
+@media (max-width: 960px) {
+  .shell { width: 89%; }
+  .hero::before { background-size: 1080px auto; background-position: left calc(50% + 26px) bottom; mask-image: linear-gradient(to right, transparent 36%, black 56%); }
+  .hero p { font-size: 15px; }
+  .post-row { grid-template-columns: 24% minmax(0, 1fr) 24px; }
+}
+@media (max-width: 767px) {
+  .hero { display: block; padding-top: 44px; height: clamp(365px, 65vw, 415px); }
+  .hero::before { background-size: max(148%, 755px) auto; background-position: 100% 100%; mask-image: none; }
+  .post-row { grid-template-columns: 27% minmax(0,1fr); }
+  .section-heading { font-size: 22px; }
+  .prose { font-size: 16px; }
+}
+@media (max-width: 639px) {
+  .nav-link { font-size: 14px; }
+  .hero h1 { font-size: clamp(32px, 8.9vw, 42px); }
+  .hero p { font-size: 14px; letter-spacing: 0; margin-top: 12px; }
+  .icon-button { width: 30px; }
+  .post-row { gap: 14px; padding-block: 24px; align-items: start; grid-template-columns: minmax(0, 1fr) 28%; }
+  .post-cover { grid-area: 1 / 2; aspect-ratio: 1.1; align-self: center; border-radius: 9px; }
+  .post-copy { grid-area: 1 / 1; }
+  .post-copy > div { font-size: 11px; column-gap: 7px; }
+  .category { font-size: 11px; padding: 2px 6px; }
+  .post-copy h2 { font-size: 17px; }
+}
+@media (max-width: 380px) {
+  .shell { width: 92%; }
+  .nav-link { font-size: 13px; }
+  nav[aria-label] { gap: 10px; }
+  .icon-button { width: 25px; }
+  .post-copy > div span:last-child, .post-copy > div span:nth-child(3) { display: none; }
+}
