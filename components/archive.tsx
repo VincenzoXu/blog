@@ -2,19 +2,33 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Tag } from "lucide-react";
-import { archiveUrl } from "@/lib/archive";
+import { Tags } from "lucide-react";
+import { archiveUrl, type ArchiveFilter } from "@/lib/archive";
 import type { Post } from "@/lib/posts";
+import { groupTags, topics } from "@/lib/tags";
 import { PostList } from "./posts";
 
-type ArchiveProps = { posts: Post[]; category?: string; tag?: string };
+type ArchiveProps = ArchiveFilter & { posts: Post[] };
 
-export function Archive({ posts, category = "", tag = "" }: ArchiveProps) {
-  const categories = [...new Set(posts.map((p) => p.category))];
-  const tags = [...new Set(posts.flatMap((p) => p.tags))];
-  const matches = posts.filter(
-    (post) => (!category || post.category === category) && (!tag || post.tags.includes(tag)),
+export function Archive({ posts, category = "", topic = "", tag = "" }: ArchiveProps) {
+  const categories = [...new Set(posts.map((post) => post.category))];
+  const group = posts.filter((post) => !category || post.category === category);
+  const groups = groupTags(group);
+  const selected = groups.find((item) => item.topic === topic);
+  const matches = group.filter(
+    (post) => (!topic || post.topic === topic) && (!tag || post.tags.includes(tag)),
   );
+
+  function categoryUrl(value: string) {
+    const next = posts.filter((post) => !value || post.category === value);
+    const scoped = next.filter((post) => !topic || post.topic === topic);
+    return archiveUrl({
+      category: value,
+      topic: scoped.length ? topic : "",
+      tag: scoped.some((post) => post.tags.includes(tag)) ? tag : "",
+    });
+  }
+
   return (
     <section className="shell pt-10 sm:pt-14">
       <div className="flex items-center justify-between">
@@ -30,7 +44,7 @@ export function Archive({ posts, category = "", tag = "" }: ArchiveProps) {
         {["", ...categories].map((value) => (
           <Link
             key={value}
-            href={archiveUrl(value, tag)}
+            href={categoryUrl(value)}
             scroll={false}
             aria-current={category === value ? "true" : undefined}
             className="archive-category"
@@ -39,34 +53,59 @@ export function Archive({ posts, category = "", tag = "" }: ArchiveProps) {
           </Link>
         ))}
       </nav>
-      {tags.length > 0 && (
-        <nav
-          className="flex flex-wrap items-center gap-2 border-b border-line py-5"
-          aria-label="按标签筛选"
-        >
-          <Tag aria-hidden size={16} className="mr-2 text-muted" />
-          {tags.map((value) => (
+      <div className="space-y-3 border-b border-line py-5">
+        <nav className="flex flex-wrap items-center gap-2" aria-label="按主题筛选">
+          {groups.map(({ topic: value }) => (
             <Link
               key={value}
               className="tag-link"
               scroll={false}
-              href={archiveUrl(category, tag === value ? "" : value)}
-              aria-current={tag === value ? "true" : undefined}
+              href={archiveUrl({ category, topic: topic === value ? "" : value })}
+              aria-current={topic === value ? "true" : undefined}
             >
               {value}
             </Link>
           ))}
-          {(category || tag) && (
-            <Link
-              href="/posts"
-              scroll={false}
-              className="ml-1 text-sm text-muted hover:text-accent"
-            >
+          <Link
+            className="ml-auto inline-flex items-center gap-1.5 py-1 text-sm text-secondary hover:text-accent"
+            href="/tags"
+          >
+            <Tags size={16} aria-hidden />
+            搜索标签
+          </Link>
+        </nav>
+        {(category || topic || tag) && (
+          <nav
+            className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm"
+            aria-label="按知识点筛选"
+          >
+            {selected?.tags.map(({ name }) => (
+              <Link
+                key={name}
+                className="subtag"
+                scroll={false}
+                href={archiveUrl({ category, topic, tag: name === tag ? "" : name })}
+                aria-current={name === tag ? "true" : undefined}
+              >
+                # {name}
+              </Link>
+            ))}
+            {tag && !selected?.tags.some(({ name }) => name === tag) && (
+              <Link
+                className="subtag"
+                aria-current="true"
+                href={archiveUrl({ category, topic })}
+                scroll={false}
+              >
+                # {tag} ×
+              </Link>
+            )}
+            <Link href="/posts" scroll={false} className="ml-auto text-muted hover:text-accent">
               清除筛选
             </Link>
-          )}
-        </nav>
-      )}
+          </nav>
+        )}
+      </div>
       {matches.length || !posts.length ? (
         <PostList posts={matches} />
       ) : (
@@ -83,7 +122,15 @@ export function Archive({ posts, category = "", tag = "" }: ArchiveProps) {
 
 export function FilteredArchive({ posts }: { posts: Post[] }) {
   const params = useSearchParams();
+  const tag = params.get("tag") || "";
+  // Older links used ?tag=React for both levels.
+  const legacy = !params.has("topic") && topics.includes(tag);
   return (
-    <Archive posts={posts} category={params.get("category") || ""} tag={params.get("tag") || ""} />
+    <Archive
+      posts={posts}
+      category={params.get("category") || ""}
+      topic={legacy ? tag : params.get("topic") || ""}
+      tag={legacy ? "" : tag}
+    />
   );
 }

@@ -12,7 +12,7 @@ export function PostMeta({ post, linked = false }: { post: Post; linked?: boolea
         <Link
           className="category hover:underline"
           data-category={post.category}
-          href={archiveUrl(post.category)}
+          href={archiveUrl({ category: post.category })}
         >
           {post.category}
         </Link>
@@ -38,16 +38,18 @@ export function PostList({ posts }: { posts: Post[] }) {
       {posts.map((post, index) => (
         <li key={post.slug}>
           <Link href={`/posts/${post.slug}`} className="post-row group">
-            <div className="post-cover">
-              <Image
-                src={publicPath(post.cover)}
-                alt=""
-                width={480}
-                height={300}
-                loading={index ? "lazy" : "eager"}
-                className="size-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105"
-              />
-            </div>
+            {post.cover && (
+              <div className="post-cover">
+                <Image
+                  src={publicPath(post.cover)}
+                  alt=""
+                  width={480}
+                  height={300}
+                  loading={index ? "lazy" : "eager"}
+                  className="size-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105"
+                />
+              </div>
+            )}
             <div className="post-copy">
               <PostMeta post={post} />
               <h2 className="my-2 text-[19px] leading-snug font-semibold tracking-tight transition-colors group-hover:text-accent sm:my-2.5 sm:text-[23px]">

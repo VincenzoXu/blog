@@ -22,7 +22,7 @@ export async function GET() {
       <guid isPermaLink="true">${url}</guid>
       <pubDate>${new Date(post.date).toUTCString()}</pubDate>
       <description>${xml(post.description)}</description>
-      ${[post.category, ...post.tags].map((value) => `<category>${xml(value)}</category>`).join("\n      ")}
+      ${[post.category, post.topic, ...post.tags].map((value) => `<category>${xml(value)}</category>`).join("\n      ")}
     </item>`;
   });
 

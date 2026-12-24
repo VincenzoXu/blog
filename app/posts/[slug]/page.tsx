@@ -24,11 +24,12 @@ async function findEntry({ params }: Props) {
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const { post } = await findEntry(props);
   const url = `/posts/${post.slug}`;
+  const keywords = [post.topic, ...post.tags];
   return {
     title: post.title,
     description: post.description,
     alternates: { canonical: url },
-    keywords: post.tags,
+    keywords,
     openGraph: {
       type: "article",
       title: post.title,
@@ -36,16 +37,16 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
       url,
       publishedTime: post.date,
       authors: [site.name],
-      images: [post.cover],
+      images: post.cover ? [post.cover] : [],
       locale: "zh_CN",
-      tags: post.tags,
+      tags: keywords,
       section: post.category,
     },
   };
 }
 
 export default async function Article(props: Props) {
-  const { post, content } = await findEntry(props);
+  const { post, content, format } = await findEntry(props);
   return (
     <article className="reading post-reading">
       <Link
@@ -58,17 +59,18 @@ export default async function Article(props: Props) {
         {post.title}
       </h1>
       <PostMeta post={post} linked />
-      {post.tags.length > 0 && (
-        <nav className="mt-4 flex flex-wrap gap-2" aria-label="文章标签">
-          {post.tags.map((tag) => (
-            <Link key={tag} className="tag-link" href={archiveUrl("", tag)}>
-              # {tag}
-            </Link>
-          ))}
-        </nav>
-      )}
+      <nav className="mt-4 flex flex-wrap items-center gap-2" aria-label="文章标签">
+        <Link className="tag-link tag-topic" href={archiveUrl({ topic: post.topic })}>
+          {post.topic}
+        </Link>
+        {post.tags.map((tag) => (
+          <Link key={tag} className="tag-link" href={archiveUrl({ topic: post.topic, tag })}>
+            # {tag}
+          </Link>
+        ))}
+      </nav>
       <div className="mt-8 border-t border-line pt-8">
-        <ArticleBody source={content} />
+        <ArticleBody source={content} format={format} />
       </div>
       <Link
         href="/posts"

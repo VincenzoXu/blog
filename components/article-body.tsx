@@ -14,13 +14,15 @@ function Note({ children }: { children: ReactNode }) {
   return <aside className="note">{children}</aside>;
 }
 
-export async function ArticleBody({ source }: { source: string }) {
+export async function ArticleBody({ source, format }: { source: string; format: "md" | "mdx" }) {
   const sections: Section[] = [];
   function prepareArticle() {
     return (tree: Root) => {
       visit(tree, (node) => {
         if (node.type === "link" || node.type === "image" || node.type === "definition") {
-          node.url = publicPath(node.url);
+          // Sibling links work both in a Markdown reader and on the published site.
+          const href = node.url.replace(/^\.\/([a-z0-9-]+)\.mdx?(?=[?#]|$)/, "/posts/$1/");
+          node.url = publicPath(href);
         }
       });
       const slugger = new GithubSlugger();
@@ -40,6 +42,7 @@ export async function ArticleBody({ source }: { source: string }) {
   // MDX can run JavaScript. Only compile trusted files from the repository.
   const { default: Content } = await evaluate(source, {
     ...runtime,
+    format,
     remarkPlugins: [remarkGfm, prepareArticle],
     rehypePlugins: [
       [

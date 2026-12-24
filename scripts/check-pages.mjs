@@ -32,10 +32,14 @@ for (const url of urls) {
   assert.ok(url.startsWith(root) && url.endsWith("/"), `Unexpected sitemap URL: ${url}`);
   const html = read(join(url.slice(root.length), "index.html"));
   assert.equal(canonical(html), url);
-  assert.ok(
-    html.includes(`property="og:image" content="${root}images/`),
-    `Invalid social image: ${url}`,
-  );
+  const article = posts.find(({ slug }) => url === `${root}posts/${slug}/`);
+  const image = html.match(/property="og:image" content="([^"]+)"/)?.[1];
+  if (article) {
+    assert.equal(image, article.cover ? site.origin + prefix + article.cover : undefined, url);
+    if (article.cover) assert.ok(existsSync(join("out", article.cover)), `Missing cover: ${url}`);
+  } else {
+    assert.ok(image?.startsWith(`${root}images/`), `Invalid social image: ${url}`);
+  }
   assert.ok(!html.includes("/_next/image?"), `Server image optimizer on ${url}`);
   for (const [, path] of html.matchAll(/(?:src|href)="(\/(?!\/)[^"]*)"/g)) {
     assert.ok(path.startsWith(prefix + "/"), `Missing base path on ${url}: ${path}`);

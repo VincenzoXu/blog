@@ -7,7 +7,9 @@ export function searchPosts(index: SearchEntry[], query: string) {
   return index
     .flatMap((post) => {
       const title = post.title.toLowerCase();
-      const meta = [post.description, post.category, ...post.tags].join(" ").toLowerCase();
+      const meta = [post.description, post.category, post.topic, ...post.tags]
+        .join(" ")
+        .toLowerCase();
       const body = post.body.toLowerCase();
       let score = 0;
       let match = -1;

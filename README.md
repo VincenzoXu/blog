@@ -1,6 +1,10 @@
 # Siren Xu 的个人博客
 
-Next.js App Router、TypeScript、Tailwind CSS 和本地 MDX。文章在构建时生成静态页面，代码块使用 Shiki 高亮。
+Next.js App Router、TypeScript、Tailwind CSS 和本地 Markdown / MDX。文章在构建时生成静态页面，代码块使用 Shiki 高亮。
+
+## 前端面试系列
+
+从[复习索引](content/posts/frontend-interviews.md)开始，按场景阅读 18 篇专题。每篇是独立的 Markdown 文件。索引里的相对链接可以在编辑器和 GitHub 中直接打开，站点会将同目录的 `./文章名.md` 链接转换为博客地址。站内可筛选「前端面试」分类，也可以搜索 `Vue 响应式`、`Promise`、`预检` 等关键词。
 
 ## 本地运行
 
@@ -28,7 +32,7 @@ pnpm dev
 - 在 `lib/site.ts` 修改作者名、站点描述和首页介绍，在 `app/about/page.tsx` 修改关于页。
 - `app/globals.css` 定义配色和排版，`app/showcase.css` 定义项目、手记和交互动效。动效尊重系统的减少动态效果偏好。
 - 首页的雪山、海岸和松林插画位于 `public/images`，切换选项在 `components/scenery.tsx` 中维护。访客选择的风景保存在当前浏览器。
-- `content/posts` 里的四篇都是示例，可以修改或删除。所有该目录下的 MDX 文件都会发布，包括日期写在未来的文章。草稿请放在目录外。
+- `content/posts` 下的 `.md` 和 `.mdx` 都会发布，包括日期写在未来的文章。草稿请放在目录外。同名文件会生成相同的网址，请勿同时保留同名的两种格式。
 
 ## 项目与生活手记
 
@@ -41,16 +45,16 @@ pnpm dev
 
 ## 写第一篇文章
 
-新建 `content/posts/my-first-post.mdx`。文件名使用小写英文字母、数字和连字符，对应的网址是 `/posts/my-first-post`。复制以下内容并修改，保存后刷新浏览器。
+新建 `content/posts/my-first-post.md`。文件名使用小写英文字母、数字和连字符，对应的网址是 `/posts/my-first-post`。复制以下内容并修改，保存后刷新浏览器。
 
-```mdx
+```md
 ---
 title: 我的第一篇文章
 date: "2026-12-23"
 category: 技术笔记
-tags: [Next.js, MDX]
+topic: React
+tags: [Next.js, Markdown]
 description: 在这里写一句简短的摘要。
-cover: /images/mountains.webp
 ---
 
 正文从这里开始。
@@ -59,17 +63,30 @@ cover: /images/mountains.webp
 
 可以写 **加粗文字**、列表、表格和带语言标记的代码块。
 
-<Note>这是一段提示。</Note>
+> 这是一段提示。
 ```
 
-除 `cover` 和 `tags` 外，上述字段均必填。日期使用 YYYY-MM-DD，封面路径从 `public` 目录算起，未填时使用默认山景。文章按日期降序排列，首页显示前三篇。阅读时间根据正文长度估算。
+除 `topic` 和 `tags` 外，上述字段均必填。日期使用 YYYY-MM-DD。文章按日期降序排列，首页显示前三篇。阅读时间根据正文长度估算。
 
-正文可以使用常规 Markdown 和已注册的 MDX 组件。组件与代码语言列表见 `components/article-body.tsx`。MDX 会执行 JavaScript，只放入自己编写或检查过的文件。
+一般文章直接写 `.md`，支持表格、代码高亮、目录、搜索和 RSS。需要在正文嵌入组件（例如 `<Note>提示</Note>`）时再选 `.mdx`。组件与代码语言列表见 `components/article-body.tsx`。MDX 会执行 JavaScript，只放入自己编写或检查过的文件。
+
+## 主题与标签
+
+- `category` 表示文章分类，如「前端面试」或「技术笔记」。
+- `topic` 是一个大类，选填 Vue、React、JavaScript、TypeScript、CSS、工程化、计算机网络、数据可视化、综合之一。省略时归入「综合」。新增大类可修改 `lib/tags.ts`。
+- `tags` 记录该主题下的知识点，例如 `topic: Vue` 搭配 `tags: [Vue 3, 响应式, Diff]`。相同的知识点可以出现在不同主题下，篇数分开计算。
+- 文章列表先显示主题，选中后才展开小标签。导航里的「标签」页（`/tags`）支持按名称搜索，例如 `vue3` 或 `React hooks`。点击主题名查看该主题的所有文章，点击右侧数量展开小标签，点击小标签查看对应文章。标签搜索不读取正文。
+
+## 文章封面
+
+- 默认优先使用第一个小标签对应的图标，再尝试主题图标。例如 React 下的 Next.js 文章使用 Next.js 图标。没有匹配时以纯文字显示。图标映射在 `lib/posts.ts`。
+- 也可以明确指定 `cover: /images/forest.webp`，或者使用 `cover: false` 关闭封面。文件路径相对于 `public`。
+- [图标来源和署名](public/images/tech/credits.txt)与封面保存在一起。站点从本地加载图片，不依赖第三方图床。
 
 ## 阅读与订阅
 
 - Markdown 的二级和三级标题自动生成目录。宽屏会在右侧显示当前章节，窄屏可在正文上方展开目录。
-- 每篇文章选择一个分类，可以有多个标签。文章列表支持组合筛选，复制地址即可分享筛选结果。再次点击已选标签会取消选择。
+- 文章列表可按分类、主题、知识点组合筛选，复制地址即可分享结果。再次点击已选标签会取消选择。
 - 搜索框打开时加载 `/search-index.json`。输入空格分隔的关键词，匹配全部关键词的文章会按标题、元数据、正文的命中情况排序。正文索引包括代码块，不包含 MDX 表达式或组件属性。
 - 页脚的 [RSS 订阅](/rss.xml) 提供文章摘要和原文链接。构建时会同步刷新订阅源、全文索引和站点地图。生产环境请检查 `SITE_URL`。
 

@@ -18,8 +18,10 @@ export default function About() {
         </p>
         <h2>关于本站</h2>
         <p>
-          这个博客使用 Next.js、TypeScript 和 Tailwind CSS 搭建，文章用 MDX 编写。你可以从
-          <Link href="/posts">全部文章</Link>开始阅读。
+          这个博客使用 Next.js、TypeScript 和 Tailwind CSS 搭建，文章用 Markdown 或 MDX
+          编写。你可以从
+          <Link href="/posts">全部文章</Link>开始阅读，也可以按主题翻看
+          <Link href="/posts/frontend-interviews">前端面试复习笔记</Link>。
         </p>
       </div>
     </article>

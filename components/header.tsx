@@ -10,6 +10,7 @@ import { publicPath, site } from "@/lib/site";
 const navigation = [
   ["/", "首页"],
   ["/posts", "文章"],
+  ["/tags", "标签"],
   ["/projects", "项目"],
   ["/life", "生活"],
   ["/about", "关于"],

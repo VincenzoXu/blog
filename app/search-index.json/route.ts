@@ -6,11 +6,14 @@ import type { SearchEntry } from "@/lib/search";
 
 export const dynamic = "force-static";
 
-const parser = createProcessor({ remarkPlugins: [remarkGfm] });
+const parsers = {
+  md: createProcessor({ format: "md", remarkPlugins: [remarkGfm] }),
+  mdx: createProcessor({ format: "mdx", remarkPlugins: [remarkGfm] }),
+};
 
-function searchableText(content: string) {
+function searchableText(content: string, format: keyof typeof parsers) {
   const parts: string[] = [];
-  visit(parser.parse(content), (node) => {
+  visit(parsers[format].parse(content), (node) => {
     if (node.type === "text" || node.type === "inlineCode" || node.type === "code") {
       parts.push(node.value);
     } else if (node.type === "image" && node.alt) {
@@ -22,9 +25,9 @@ function searchableText(content: string) {
 
 export async function GET() {
   const entries = await getPosts();
-  const index: SearchEntry[] = entries.map(({ post, content }) => ({
+  const index: SearchEntry[] = entries.map(({ post, content, format }) => ({
     ...post,
-    body: searchableText(content),
+    body: searchableText(content, format),
   }));
   return Response.json(index);
 }
