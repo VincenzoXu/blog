@@ -1,23 +1,72 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Tags } from "lucide-react";
+import { Search } from "lucide-react";
 import { archiveUrl, type ArchiveFilter } from "@/lib/archive";
 import type { Post } from "@/lib/posts";
-import { groupTags, topics } from "@/lib/tags";
+import { searchTags, topics } from "@/lib/tags";
 import { PostList } from "./posts";
 
 type ArchiveProps = ArchiveFilter & { posts: Post[] };
 
+function TopicTags({ tags, category, topic, tag }: ArchiveFilter & { tags: string[] }) {
+  const [query, setQuery] = useState("");
+  const visible = searchTags(tags, query);
+
+  return (
+    <nav className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm" aria-label="按知识点筛选">
+      {tags.length > 0 && (
+        <label className="inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1 text-muted focus-within:border-accent">
+          <Search size={14} aria-hidden />
+          <input
+            type="search"
+            aria-label={`搜索 ${topic} 下的小标签`}
+            placeholder="搜索小标签"
+            className="w-24 text-ink outline-none placeholder:text-muted"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </label>
+      )}
+      {tag && !visible.includes(tag) && (
+        <Link
+          className="subtag"
+          aria-current="true"
+          href={archiveUrl({ category, topic })}
+          scroll={false}
+        >
+          # {tag} ×
+        </Link>
+      )}
+      {visible.map((name) => (
+        <Link
+          key={name}
+          className="subtag"
+          scroll={false}
+          href={archiveUrl({ category, topic, tag: name === tag ? "" : name })}
+          aria-current={name === tag ? "true" : undefined}
+        >
+          # {name}
+        </Link>
+      ))}
+      {!!tags.length && !visible.length && (
+        <span role="status" className="text-muted">
+          没有匹配的小标签
+        </span>
+      )}
+    </nav>
+  );
+}
+
 export function Archive({ posts, category = "", topic = "", tag = "" }: ArchiveProps) {
   const categories = [...new Set(posts.map((post) => post.category))];
   const group = posts.filter((post) => !category || post.category === category);
-  const groups = groupTags(group);
-  const selected = groups.find((item) => item.topic === topic);
-  const matches = group.filter(
-    (post) => (!topic || post.topic === topic) && (!tag || post.tags.includes(tag)),
-  );
+  const available = new Set(group.map((post) => post.topic));
+  const scoped = topic ? group.filter((post) => post.topic === topic) : group;
+  const tags = topic ? [...new Set(scoped.flatMap((post) => post.tags))] : [];
+  const matches = tag ? scoped.filter((post) => post.tags.includes(tag)) : scoped;
 
   function categoryUrl(value: string) {
     const next = posts.filter((post) => !value || post.category === value);
@@ -55,55 +104,37 @@ export function Archive({ posts, category = "", topic = "", tag = "" }: ArchiveP
       </nav>
       <div className="space-y-3 border-b border-line py-5">
         <nav className="flex flex-wrap items-center gap-2" aria-label="按主题筛选">
-          {groups.map(({ topic: value }) => (
-            <Link
-              key={value}
-              className="tag-link"
-              scroll={false}
-              href={archiveUrl({ category, topic: topic === value ? "" : value })}
-              aria-current={topic === value ? "true" : undefined}
-            >
-              {value}
-            </Link>
-          ))}
-          <Link
-            className="ml-auto inline-flex items-center gap-1.5 py-1 text-sm text-secondary hover:text-accent"
-            href="/tags"
-          >
-            <Tags size={16} aria-hidden />
-            搜索标签
-          </Link>
-        </nav>
-        {(category || topic || tag) && (
-          <nav
-            className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm"
-            aria-label="按知识点筛选"
-          >
-            {selected?.tags.map(({ name }) => (
+          {topics
+            .filter((value) => available.has(value))
+            .map((value) => (
               <Link
-                key={name}
-                className="subtag"
+                key={value}
+                className="tag-link"
                 scroll={false}
-                href={archiveUrl({ category, topic, tag: name === tag ? "" : name })}
-                aria-current={name === tag ? "true" : undefined}
+                href={archiveUrl({ category, topic: topic === value ? "" : value })}
+                aria-current={topic === value ? "true" : undefined}
               >
-                # {name}
+                {value}
               </Link>
             ))}
-            {tag && !selected?.tags.some(({ name }) => name === tag) && (
-              <Link
-                className="subtag"
-                aria-current="true"
-                href={archiveUrl({ category, topic })}
-                scroll={false}
-              >
-                # {tag} ×
-              </Link>
-            )}
-            <Link href="/posts" scroll={false} className="ml-auto text-muted hover:text-accent">
+          {(category || topic || tag) && (
+            <Link
+              href="/posts"
+              scroll={false}
+              className="ml-auto text-sm text-muted hover:text-accent"
+            >
               清除筛选
             </Link>
-          </nav>
+          )}
+        </nav>
+        {(tags.length > 0 || tag) && (
+          <TopicTags
+            key={archiveUrl({ category, topic, tag })}
+            tags={tags}
+            category={category}
+            topic={topic}
+            tag={tag}
+          />
         )}
       </div>
       {matches.length || !posts.length ? (
