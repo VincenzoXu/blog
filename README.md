@@ -42,24 +42,51 @@ pnpm test:e2e
 
 保持构建和测试时的 `DEPLOY_TARGET`、`SITE_URL` 一致。[Playwright 配置](playwright.config.ts) 会在本机 4173 端口自动启动和关闭预览服务。默认模式运行 Next.js，Pages 模式将 `out/` 挂载到实际子路径，测试始终只访问本机博客。Linux 首次运行可在安装浏览器时加 `--with-deps`。
 
-浏览器测试会操作文章筛选、全文搜索和重试、深浅主题、手记大图与明信片预览，还会打开面试索引和 MDX 示例检查表格链接、提示、目录与代码高亮。如果删除示例文章或修改标题，请同步调整 [测试用例](tests/e2e/blog.spec.ts)。
+浏览器测试会操作文章筛选、全文搜索和重试、深浅主题、生活随笔、首页轮播与明信片预览，还会打开面试索引和 MDX 示例检查表格链接、提示、目录与代码高亮。如果删除示例文章或修改标题，请同步调整 [测试用例](tests/e2e/blog.spec.ts)。
 
 ## 换成自己的内容
 
 - 在 `lib/site.ts` 修改作者名、站点描述和首页介绍，在 `app/about/page.tsx` 修改关于页。
-- `app/globals.css` 定义配色和排版，`app/showcase.css` 定义项目、手记和交互动效。动效尊重系统的减少动态效果偏好。
-- `components/ui` 从 shadcn/ui 的 Base UI 版本按需引入 [Dialog](https://ui.shadcn.com/r/styles/base-nova/dialog.json) 和 [Input](https://ui.shadcn.com/r/styles/base-nova/input.json) 源码，保留站点样式和[上游许可](components/ui/LICENSE.md)。全文搜索与手记大图共用弹窗，搜索和明信片署名共用输入框。组件直接在本地维护，未安装 CLI 或额外样式工具。
-- 首页的雪山、海岸和松林插画位于 `public/images`，切换选项在 `components/scenery.tsx` 中维护。访客选择的风景保存在当前浏览器。
-- `content/posts` 下的 `.md` 和 `.mdx` 都会发布，包括日期写在未来的文章。草稿请放在目录外。同名文件会生成相同的网址，请勿同时保留同名的两种格式。
+- `app/globals.css` 定义配色、排版和收藏展示，`app/showcase.css` 负责项目工具。`app/fonts` 包含本地字体 Bricolage Grotesque 和 Instrument Sans 及其 [OFL 许可](app/fonts/OFL.txt)。
+- `components/ui` 从 shadcn/ui 的 Base UI 版本按需引入 [Dialog](https://ui.shadcn.com/r/styles/base-nova/dialog.json) 和 [Input](https://ui.shadcn.com/r/styles/base-nova/input.json) 源码，保留站点样式和[上游许可](components/ui/LICENSE.md)。全文搜索使用弹窗，搜索和明信片署名共用输入框。组件直接在本地维护，未安装 CLI 或额外样式工具。
+- `content/posts/` 和 `content/life/` 下的 `.md` 和 `.mdx` 都会发布，包括日期写在未来的文章。草稿请放在目录外。同名文件会生成相同的网址，请勿同时保留同名的两种格式。
 
-## 项目与生活手记
+## 写一篇生活随笔
+
+新建 `content/life/cs2-inferno.md`，文件名使用小写英文字母、数字和连字符，发布后地址为 `/life/cs2-inferno`。可以从 [CS2 示例](content/life/cs2.md) 开始改写。
+
+```md
+---
+title: 在 Inferno 等一颗闪光弹
+work: Counter-Strike 2
+date: "2026-12-25"
+category: 游戏
+description: 看一段回放时，发现自己总比队友早走两步。
+cover: /images/interests/cs2.jpg
+---
+
+## 从队友的视角看
+
+在这里写正文。
+```
+
+- `title`、`date`、`category` 和 `description` 必填。为新兴趣填写新的分类名，例如「摄影」，生活页会自动生成对应的筛选入口。`topic` 和 `tags` 可补充作品名和搜索关键词。
+- 把图片放入 `public/images/interests/`，`cover` 填以 `/images/` 开头的站内路径。首页轮播收录所有带封面的随笔，按日期从新到旧排列，同日按文件名升序。音乐使用方形封面，其余分类按竖版海报展示。省略 `cover` 或设为 `false` 时，随笔仍可阅读和搜索。
+- 用 `work` 单独配置首页轮播的作品名，例如 `work: Counter-Strike 2`、`work: "21"`、`work: 猫鼠游戏`。音乐和影视会自动加书名号，纯数字名称请用引号。未填写时显示 `topic`，也没有主题时显示分类。随笔列表和详情页继续显示 `title`。
+- 点击中央封面或作品名进入正文。读者的翻阅位置保存在本机，当最新一篇带封面的随笔发生变化时，首页优先展示它。首页「生活随笔」另列出最近三篇，包括无封面的随笔。
+- 生活随笔与技术文章各自归档，共用 Markdown / MDX 渲染、全文搜索、RSS 和站点地图。用 `[上一篇](./cs2.md)` 链接同目录的随笔。运行 `pnpm dev` 后刷新预览，线上内容在重新构建部署后更新。
+- 本站的封面来自 [CS2 的 Steam 商店](https://store.steampowered.com/app/730/CounterStrike_2/)、Apple Music 的 [21](https://music.apple.com/us/album/21/1544491232) 和 [Justice](https://music.apple.com/us/album/justice/1556175419)，以及 [Amblin 的《猫鼠游戏》海报](https://amblin.com/movie/catch-me-if-you-can/)。版权归各自权利人。仓库内只保存封面，不含音视频。
+
+## 动效
+
+[components/motion.tsx](components/motion.tsx) 集中管理 GSAP 动效。收藏切换时按作品 ID 匹配新旧位置，移动封面并淡入新作品。首页介绍、弹窗和色卡用 React 19 的 ref 回调在挂载时创建动画，卸载时清理。文章、项目和随笔共用悬停反馈。目录沿用原生锚点平滑滚动，到达后 GSAP 短暂点亮章节标题。阅读进度随滚动更新。系统开启「减少动态效果」后内容直接显示，切换、搜索和键盘操作保持可用。
+
+## 项目与插画
 
 - 在 `content/projects.ts` 添加作品，填写标题、简介、访问链接、封面和技术栈。首页显示前两个项目，`/projects` 展示完整列表。
-- 在 `content/life.ts` 添加手记。现有四条是示例。每条手记包含唯一的英文短名 `id`、日期、标题、短文、插画路径、替代文字和五个 HEX 色值。图片使用 `public/images` 下的本地文件，路径从 `/images/` 开始。首页展示日期最近的三条。
-- 在 `/life` 点击插画可放大浏览，用左右方向键切图，Esc 关闭。点击「做成明信片」直接使用该条手记的插画和短文。
+- [content/illustrations.ts](content/illustrations.ts) 保存山海明信片和山野色卡使用的插画、默认寄语与配色。每幅插画有独立的 `id`，与生活随笔分开维护。
 - 在 `/projects/postcard` 修改寄语和署名后，可保存 1440 × 1080 的 PNG。寄语最多 52 个字符，署名最多 18 个字符。图片由浏览器生成，输入内容不会上传或持久保存。
-- 在 `/projects/palette` 点击色块复制配色。两个工具均可通过 `?entry=evening-tide` 指定默认插画。色值在手记中手工维护，更换图片时记得同步更新。
-- 文章搜索和 RSS 仍只收录 `content/posts` 中的文章。
+- 在 `/projects/palette` 点击色块复制配色。两个工具均可通过 `?entry=evening-tide` 指定默认插画。色值在插画数据中手工维护，更换图片时记得同步更新。
 
 ## 写第一篇文章
 

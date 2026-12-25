@@ -70,14 +70,16 @@ export default function ArticleSearch({
             </p>
             <ul key={query} className="search-results">
               {results.map(({ post, snippet }) => (
-                <li key={post.slug}>
+                <li key={`${post.section}/${post.slug}`}>
                   <Link
                     className="search-result group"
-                    href={`/posts/${post.slug}`}
+                    href={`/${post.section}/${post.slug}`}
                     onClick={onClose}
                   >
                     <span className="flex items-center gap-2 text-xs text-muted">
-                      <span className="font-medium text-secondary">{post.topic}</span>
+                      <span className="font-medium text-secondary">
+                        {post.section === "life" ? `生活 · ${post.category}` : post.topic}
+                      </span>
                       <span aria-hidden>·</span>
                       <time dateTime={post.date}>{post.date.replaceAll("-", ".")}</time>
                     </span>

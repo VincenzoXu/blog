@@ -2,6 +2,7 @@
 
 // Adapted from shadcn/ui base-nova Dialog. See components/ui/LICENSE.md.
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
+import { enterPanel } from "../motion";
 
 export function Dialog(props: DialogPrimitive.Root.Props) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />;
@@ -28,6 +29,7 @@ export function DialogContent({
     <DialogPrimitive.Portal data-slot="dialog-portal">
       <DialogPrimitive.Backdrop data-slot="dialog-overlay" className="modal-backdrop" />
       <DialogPrimitive.Popup
+        ref={enterPanel}
         data-slot="dialog-content"
         className={`modal-popup ${className}`}
         {...props}

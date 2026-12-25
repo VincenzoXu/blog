@@ -1,18 +1,18 @@
-import { Journal } from "@/components/journal";
-import { moments } from "@/content/life";
+import { Suspense } from "react";
+import { Archive, FilteredArchive } from "@/components/archive";
+import { listPosts } from "@/lib/posts";
 
 export const metadata = {
-  title: "生活手记",
-  description: "把路上的风景和日常的小片刻记在这里。",
+  title: "生活随笔",
+  description: "记下玩过的游戏、看过的电影、听过的专辑和日常所想。",
   alternates: { canonical: "/life" },
 };
 
-export default function LifePage() {
+export default async function LifePage() {
+  const posts = await listPosts("life");
   return (
-    <section className="shell pt-10 sm:pt-14">
-      <h1 className="section-heading">生活手记</h1>
-      <p className="mt-3 mb-9 text-secondary">把路上的风景和日常的小片刻记在这里。</p>
-      {moments.length ? <Journal entries={moments} /> : <p className="text-muted">还没有手记。</p>}
-    </section>
+    <Suspense fallback={<Archive posts={posts} life />}>
+      <FilteredArchive posts={posts} life />
+    </Suspense>
   );
 }

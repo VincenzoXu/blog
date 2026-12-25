@@ -39,3 +39,14 @@ test("文章链接保留参数和锚点，图片支持子路径，外链保持�
   }
   assert.ok(html.includes('src="/blog/images/c.webp"'));
 });
+
+test("生活随笔中的相对链接保留生活路径和静态部署前缀", async () => {
+  const { Content } = await compileArticle(
+    { content: "[下一篇](./music.mdx#section) ![封面](/images/art.jpg)", format: "md" },
+    (path) => "/blog" + path,
+    "life",
+  );
+  const html = renderToStaticMarkup(createElement(Content));
+  assert.ok(html.includes('href="/blog/life/music/#section"'));
+  assert.ok(html.includes('src="/blog/images/art.jpg"'));
+});

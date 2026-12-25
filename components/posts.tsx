@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight, Clock3 } from "lucide-react";
 import type { Post } from "@/lib/posts";
-import { archiveUrl } from "@/lib/archive";
+import { archiveUrl, lifeUrl } from "@/lib/archive";
 import { publicPath } from "@/lib/site";
 
 export function PostMeta({ post, linked = false }: { post: Post; linked?: boolean }) {
@@ -12,7 +12,11 @@ export function PostMeta({ post, linked = false }: { post: Post; linked?: boolea
         <Link
           className="category hover:underline"
           data-category={post.category}
-          href={archiveUrl({ category: post.category })}
+          href={
+            post.section === "life"
+              ? lifeUrl(post.category)
+              : archiveUrl({ category: post.category })
+          }
         >
           {post.category}
         </Link>
@@ -37,7 +41,11 @@ export function PostList({ posts }: { posts: Post[] }) {
     <ul className="divide-y divide-line">
       {posts.map((post, index) => (
         <li key={post.slug}>
-          <Link href={`/posts/${post.slug}`} className="post-row group">
+          <Link
+            href={`/${post.section}/${post.slug}`}
+            className="post-row group"
+            data-section={post.section}
+          >
             {post.cover && (
               <div className="post-cover">
                 <Image
@@ -45,14 +53,14 @@ export function PostList({ posts }: { posts: Post[] }) {
                   alt=""
                   width={480}
                   height={300}
-                  loading={index ? "lazy" : "eager"}
-                  className="size-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105"
+                  loading={index < 3 ? "eager" : "lazy"}
+                  className={post.section === "life" ? "life-art" : "size-full object-cover"}
                 />
               </div>
             )}
             <div className="post-copy">
               <PostMeta post={post} />
-              <h2 className="my-2 text-[19px] leading-snug font-semibold tracking-tight transition-colors group-hover:text-accent sm:my-2.5 sm:text-[23px]">
+              <h2 className="my-2 text-[19px] leading-snug font-semibold tracking-tight group-hover:text-accent sm:my-2.5 sm:text-[23px]">
                 {post.title}
               </h2>
               <p className="line-clamp-2 text-sm leading-relaxed text-muted sm:text-[15px]">
@@ -63,7 +71,7 @@ export function PostList({ posts }: { posts: Post[] }) {
               aria-hidden
               size={21}
               strokeWidth={1.6}
-              className="hidden justify-self-end text-muted transition-colors group-hover:text-accent md:block"
+              className="hidden justify-self-end text-muted group-hover:text-accent md:block"
             />
           </Link>
         </li>

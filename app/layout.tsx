@@ -1,10 +1,19 @@
 import type { Metadata } from "next";
+import localFont from "next/font/local";
+import { InteractionMotion } from "@/components/motion";
 import Link from "next/link";
 import { Header } from "@/components/header";
 import { Rss } from "lucide-react";
 import { publicPath, site } from "@/lib/site";
 import "./globals.css";
 import "./showcase.css";
+
+const display = localFont({
+  src: "./fonts/bricolage.woff2",
+  weight: "200 800",
+  variable: "--display",
+});
+const text = localFont({ src: "./fonts/instrument.woff2", weight: "400 700", variable: "--text" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -23,7 +32,7 @@ const themeScript = `try{document.documentElement.classList.toggle("dark",localS
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="zh-CN" suppressHydrationWarning>
+    <html lang="zh-CN" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <link
           rel="alternate"
@@ -33,7 +42,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="flex min-h-dvh flex-col">
+      <body className={`${display.variable} ${text.variable} flex min-h-dvh flex-col`}>
+        <InteractionMotion />
         <Header />
         <main className="flex-1">{children}</main>
         <footer className="shell mt-16 flex justify-between border-t border-line py-8 text-sm text-muted">

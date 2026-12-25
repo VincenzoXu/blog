@@ -4,12 +4,12 @@ import Link from "next/link";
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { SearchField } from "./ui/search-field";
-import { archiveUrl, type ArchiveFilter } from "@/lib/archive";
+import { archiveUrl, lifeUrl, type ArchiveFilter } from "@/lib/archive";
 import type { Post } from "@/lib/posts";
 import { searchTags, topics } from "@/lib/tags";
 import { PostList } from "./posts";
 
-type ArchiveProps = ArchiveFilter & { posts: Post[] };
+type ArchiveProps = ArchiveFilter & { posts: Post[]; life?: boolean };
 
 function TopicTags({ tags, category, topic, tag }: ArchiveFilter & { tags: string[] }) {
   const [query, setQuery] = useState("");
@@ -56,7 +56,13 @@ function TopicTags({ tags, category, topic, tag }: ArchiveFilter & { tags: strin
   );
 }
 
-export function Archive({ posts, category = "", topic = "", tag = "" }: ArchiveProps) {
+export function Archive({
+  posts,
+  category = "",
+  topic = "",
+  tag = "",
+  life = false,
+}: ArchiveProps) {
   const categories = [...new Set(posts.map((post) => post.category))];
   const group = posts.filter((post) => !category || post.category === category);
   const available = new Set(group.map((post) => post.topic));
@@ -77,7 +83,7 @@ export function Archive({ posts, category = "", topic = "", tag = "" }: ArchiveP
   return (
     <section className="shell pt-10 sm:pt-14">
       <div className="flex items-center justify-between">
-        <h1 className="section-heading">全部文章</h1>
+        <h1 className="section-heading">{life ? "生活随笔" : "全部文章"}</h1>
         <span className="text-sm text-muted" aria-live="polite">
           共 {matches.length} 篇
         </span>
@@ -89,7 +95,7 @@ export function Archive({ posts, category = "", topic = "", tag = "" }: ArchiveP
         {["", ...categories].map((value) => (
           <Link
             key={value}
-            href={categoryUrl(value)}
+            href={life ? lifeUrl(value) : categoryUrl(value)}
             scroll={false}
             aria-current={category === value ? "true" : undefined}
             className="archive-category"
@@ -98,48 +104,54 @@ export function Archive({ posts, category = "", topic = "", tag = "" }: ArchiveP
           </Link>
         ))}
       </nav>
-      <div className="space-y-3 border-b border-line py-5">
-        <nav className="flex flex-wrap items-center gap-2" aria-label="按主题筛选">
-          {topics
-            .filter((value) => available.has(value))
-            .map((value) => (
+      {!life && (
+        <div className="space-y-3 border-b border-line py-5">
+          <nav className="flex flex-wrap items-center gap-2" aria-label="按主题筛选">
+            {topics
+              .filter((value) => available.has(value))
+              .map((value) => (
+                <Link
+                  key={value}
+                  className="tag-link"
+                  scroll={false}
+                  href={archiveUrl({ category, topic: topic === value ? "" : value })}
+                  aria-current={topic === value ? "true" : undefined}
+                >
+                  {value}
+                </Link>
+              ))}
+            {(category || topic || tag) && (
               <Link
-                key={value}
-                className="tag-link"
+                href="/posts"
                 scroll={false}
-                href={archiveUrl({ category, topic: topic === value ? "" : value })}
-                aria-current={topic === value ? "true" : undefined}
+                className="ml-auto text-sm text-muted hover:text-accent"
               >
-                {value}
+                清除筛选
               </Link>
-            ))}
-          {(category || topic || tag) && (
-            <Link
-              href="/posts"
-              scroll={false}
-              className="ml-auto text-sm text-muted hover:text-accent"
-            >
-              清除筛选
-            </Link>
+            )}
+          </nav>
+          {(tags.length > 0 || tag) && (
+            <TopicTags
+              key={archiveUrl({ category, topic, tag })}
+              tags={tags}
+              category={category}
+              topic={topic}
+              tag={tag}
+            />
           )}
-        </nav>
-        {(tags.length > 0 || tag) && (
-          <TopicTags
-            key={archiveUrl({ category, topic, tag })}
-            tags={tags}
-            category={category}
-            topic={topic}
-            tag={tag}
-          />
-        )}
-      </div>
+        </div>
+      )}
       {matches.length || !posts.length ? (
         <PostList posts={matches} />
       ) : (
         <div className="py-16 text-center text-muted">
           <p className="mb-4">没有同时符合这些条件的文章。</p>
-          <Link href="/posts" scroll={false} className="text-ink underline underline-offset-4">
-            查看全部文章
+          <Link
+            href={life ? "/life" : "/posts"}
+            scroll={false}
+            className="text-ink underline underline-offset-4"
+          >
+            {life ? "查看全部随笔" : "查看全部文章"}
           </Link>
         </div>
       )}
@@ -147,15 +159,17 @@ export function Archive({ posts, category = "", topic = "", tag = "" }: ArchiveP
   );
 }
 
-export function FilteredArchive({ posts }: { posts: Post[] }) {
+export function FilteredArchive({ posts, life = false }: ArchiveProps) {
   const params = useSearchParams();
+  const category = posts.find((post) => post.category === params.get("category"))?.category;
+  if (life) return <Archive posts={posts} life category={category} />;
   const tag = params.get("tag") || "";
   // Older links used ?tag=React for both levels.
   const legacy = !params.has("topic") && topics.includes(tag);
   return (
     <Archive
       posts={posts}
-      category={params.get("category") || ""}
+      category={category}
       topic={legacy ? tag : params.get("topic") || ""}
       tag={legacy ? "" : tag}
     />

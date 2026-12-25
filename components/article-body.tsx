@@ -7,8 +7,8 @@ function Note({ children }: { children: ReactNode }) {
   return <aside className="note">{children}</aside>;
 }
 
-export async function ArticleBody(source: ArticleSource) {
-  const { Content, sections } = await compileArticle(source, publicPath);
+export async function ArticleBody(source: ArticleSource & { section: string }) {
+  const { Content, sections } = await compileArticle(source, publicPath, source.section);
 
   return (
     <div className="article-content">

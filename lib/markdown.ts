@@ -29,12 +29,17 @@ export function searchableText({ content, format }: ArticleSource) {
   return parts.join(" ").replace(/\s+/g, " ").trim();
 }
 
-function prepareArticle(tree: Root, sections: Section[], publicPath: (path: string) => string) {
+function prepareArticle(
+  tree: Root,
+  sections: Section[],
+  publicPath: (path: string) => string,
+  section: string,
+) {
   const slugger = new GithubSlugger();
   visit(tree, (node) => {
     if (node.type === "link" || node.type === "image" || node.type === "definition") {
       // Keep relative article links usable on GitHub and on the published site.
-      const href = node.url.replace(/^\.\/([a-z0-9-]+)\.mdx?(?=[?#]|$)/, "/posts/$1/");
+      const href = node.url.replace(/^\.\/([a-z0-9-]+)\.mdx?(?=[?#]|$)/, `/${section}/$1/`);
       node.url = publicPath(href);
     }
     if (node.type !== "heading" || (node.depth !== 2 && node.depth !== 3)) return;
@@ -57,9 +62,10 @@ const highlight = {
 export async function compileArticle(
   { content, format }: ArticleSource,
   publicPath: (path: string) => string,
+  section = "posts",
 ) {
   const sections: Section[] = [];
-  const prepare = () => (tree: Root) => prepareArticle(tree, sections, publicPath);
+  const prepare = () => (tree: Root) => prepareArticle(tree, sections, publicPath, section);
   const { default: Content } = await evaluate(content, {
     ...runtime,
     format,

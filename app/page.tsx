@@ -1,6 +1,5 @@
-import { Scenery } from "@/components/scenery";
-import { ProjectList, SectionTitle, LifePreview } from "@/components/showcase";
-import { moments } from "@/content/life";
+import { Collection } from "@/components/collection";
+import { ProjectList, SectionTitle } from "@/components/showcase";
 import { projects } from "@/content/projects";
 import { PostList } from "@/components/posts";
 import { listPosts } from "@/lib/posts";
@@ -8,11 +7,17 @@ import { listPosts } from "@/lib/posts";
 export const metadata = { alternates: { canonical: "/" } };
 
 export default async function Home() {
-  const posts = await listPosts();
+  const [posts, life] = await Promise.all([listPosts(), listPosts("life")]);
+  const interests = life.flatMap(({ slug, category, cover, work, topic }) => {
+    if (!cover) return [];
+    const label =
+      work && (category === "音乐" || category === "影视") ? `《${work}》` : (work ?? topic);
+    return [{ id: slug, label, category, cover }];
+  });
   return (
     <>
-      <Scenery />
-      <section className="shell pt-7 sm:pt-10">
+      <Collection interests={interests} />
+      <section className="shell latest">
         <SectionTitle title="最新文章" href="/posts" more="全部文章" />
         <PostList posts={posts.slice(0, 3)} />
       </section>
@@ -22,10 +27,10 @@ export default async function Home() {
           <ProjectList featured />
         </section>
       )}
-      {moments.length > 0 && (
-        <section className="shell mt-16 space-y-7">
-          <SectionTitle title="生活手记" href="/life" more="全部手记" />
-          <LifePreview />
+      {life.length > 0 && (
+        <section className="shell mt-16">
+          <SectionTitle title="生活随笔" href="/life" more="全部随笔" />
+          <PostList posts={life.slice(0, 3)} />
         </section>
       )}
     </>

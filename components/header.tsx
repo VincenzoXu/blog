@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { Moon, Search, Sun } from "lucide-react";
@@ -77,21 +78,21 @@ export function Header() {
   }
 
   return (
-    <header className="border-b border-line">
-      <div className="shell site-bar flex h-[70px] items-center justify-between md:h-20">
-        <Link
-          href="/"
-          className="brand flex items-center gap-1.5 font-serif text-[24px] font-bold tracking-tight sm:gap-2.5 sm:text-[29px]"
-        >
-          <svg viewBox="0 0 44 36" aria-hidden className="w-8 sm:w-[42px]">
-            <circle cx="31" cy="8" r="5" fill="var(--accent)" />
-            <path fill="currentColor" d="M0 32 17 4l9 15 4-6 14 19H0Z" />
-            <path fill="var(--paper)" d="m8 25 9-16 7 13-7-7-3 6-1-2Zm17 1 5-9 8 11-8-6Z" />
-          </svg>
-          {site.name}
+    <header>
+      <div className="shell site-bar">
+        <Link href="/" className="brand">
+          <Image
+            className="brand-icon"
+            src={publicPath("/icon.png")}
+            unoptimized
+            width={54}
+            height={54}
+            alt=""
+          />
+          {site.brand}
         </Link>
-        <div className="navigation flex items-center gap-3 sm:gap-5 md:gap-7">
-          <nav aria-label="主导航" className="flex gap-4 sm:gap-5 md:gap-9">
+        <div className="navigation">
+          <nav aria-label="主导航">
             {navigation.map(([href, label]) => {
               const active = href === "/" ? current === href : current.startsWith(href);
               return (
@@ -106,7 +107,6 @@ export function Header() {
               );
             })}
           </nav>
-          <span className="hidden h-5 w-px bg-line sm:block" />
           <div className="flex items-center gap-1 sm:gap-3">
             <button
               ref={trigger}

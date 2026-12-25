@@ -5,5 +5,11 @@ import ts from "eslint-config-next/typescript";
 export default defineConfig([
   ...next,
   ...ts,
-  globalIgnores([".preview/**", "test-results/**", "playwright-report/**"]),
+  globalIgnores([
+    ".preview/**",
+    ".taste-skill/**",
+    ".impeccable/**",
+    "test-results/**",
+    "playwright-report/**",
+  ]),
 ]);

@@ -1,8 +1,8 @@
 export const site = {
   name: "Siren Xu",
-  intro: "一名热爱山野与代码的前端开发者。",
-  interests: "在这里分享编程心得、设计思考和生活随笔。",
-  description: "记录前端开发、设计与日常生活中的思考和灵感。",
+  brand: "Siren’s Blog",
+  intro: "前端开发者，在这里记录技术与生活。",
+  description: "Siren Xu 的个人博客，分享前端笔记、个人项目、游戏、影视和音乐随笔。",
   url: process.env.BLOG_URL!,
 };
 

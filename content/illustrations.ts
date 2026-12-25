@@ -8,7 +8,7 @@ export type Moment = {
   colors: string[];
 };
 
-// 示例手记。id 同时用于手记锚点和明信片链接，发布后尽量保持不变。
+// 项目插画。id 用于明信片与色卡链接，发布后尽量保持不变。
 const entries: Moment[] = [
   {
     id: "pine-window",

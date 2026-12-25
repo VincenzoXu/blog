@@ -9,6 +9,8 @@ next-env.d.ts
 *.log
 .DS_Store
 .preview/
+.taste-skill/
+.impeccable/
 test-results/
 playwright-report/
 .pnpm-store/

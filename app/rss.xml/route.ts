@@ -1,4 +1,4 @@
-import { listPosts } from "@/lib/posts";
+import { allEntries } from "@/lib/posts";
 import { pageUrl, site } from "@/lib/site";
 
 export const dynamic = "force-static";
@@ -13,16 +13,16 @@ function xml(value: string) {
 }
 
 export async function GET() {
-  const posts = await listPosts();
-  const items = posts.map((post) => {
-    const url = xml(pageUrl(`/posts/${post.slug}`));
+  const entries = await allEntries();
+  const items = entries.map(({ post }) => {
+    const url = xml(pageUrl(`/${post.section}/${post.slug}`));
     return `<item>
       <title>${xml(post.title)}</title>
       <link>${url}</link>
       <guid isPermaLink="true">${url}</guid>
       <pubDate>${new Date(post.date).toUTCString()}</pubDate>
       <description>${xml(post.description)}</description>
-      ${[post.category, post.topic, ...post.tags].map((value) => `<category>${xml(value)}</category>`).join("\n      ")}
+      ${[...new Set([post.category, post.topic, ...post.tags])].map((value) => `<category>${xml(value)}</category>`).join("\n      ")}
     </item>`;
   });
 

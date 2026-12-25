@@ -1,4 +1,5 @@
 // Serve the exported files at the same subpath as GitHub Pages, without an SPA fallback.
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, resolve, sep } from "node:path";
@@ -15,6 +16,8 @@ const types = {
   ".xml": "application/xml",
   ".svg": "image/svg+xml",
   ".webp": "image/webp",
+  ".jpg": "image/jpeg",
+  ".woff2": "font/woff2",
   ".png": "image/png",
 };
 
@@ -23,8 +26,16 @@ createServer(async (request, response) => {
     const { pathname } = new URL(request.url, "http://localhost");
     if (!pathname.startsWith(prefix)) return response.writeHead(404).end();
     const path = decodeURIComponent(pathname.slice(prefix.length));
-    const file = resolve(root, path, pathname.endsWith("/") ? "index.html" : "");
+    let file = resolve(root, path, pathname.endsWith("/") ? "index.html" : "");
     if (!file.startsWith(root + sep)) return response.writeHead(404).end();
+    // On Windows Next 16.5 exports e.g. __next.posts/__PAGE__.txt for a
+    // prefetch of __next.posts.__PAGE__.txt. Linux uses the requested name.
+    if (process.platform === "win32" && file.endsWith(".__PAGE__.txt") && !existsSync(file)) {
+      file = file.replace(
+        /__next\.([\w$.-]+)\.__PAGE__\.txt$/,
+        (_, route) => "__next." + route.replaceAll(".", sep) + sep + "__PAGE__.txt",
+      );
+    }
     const body = await readFile(file);
     response.setHeader("Content-Type", types[extname(file)] || "application/octet-stream");
     response.end(body);

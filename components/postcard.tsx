@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Download } from "lucide-react";
-import type { Moment } from "@/content/life";
+import type { Moment } from "@/content/illustrations";
 import { publicPath } from "@/lib/site";
 import { Input } from "./ui/input";
 
@@ -187,7 +187,7 @@ export function Postcard({ entry }: { entry: Moment }) {
           className="mb-6 block text-sm text-muted hover:text-accent"
           onClick={() => setCustom(null)}
         >
-          使用手记原文
+          恢复默认寄语
         </button>
         <label htmlFor="signature">署名</label>
         <Input

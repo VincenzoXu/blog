@@ -5,8 +5,9 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, Check, Copy } from "lucide-react";
-import { moments, type Moment } from "@/content/life";
+import { moments, type Moment } from "@/content/illustrations";
 import { Postcard } from "./postcard";
+import { enterPanel } from "./motion";
 import { publicPath } from "@/lib/site";
 
 function Palette({ entry }: { entry: Moment }) {
@@ -20,7 +21,7 @@ function Palette({ entry }: { entry: Moment }) {
     }
   }
   return (
-    <section className="palette" aria-label="风景色卡">
+    <section ref={enterPanel} className="palette" aria-label="风景色卡">
       <Image
         className="aspect-[1.8] w-full rounded-t-xl object-cover"
         src={publicPath(entry.image)}
@@ -78,8 +79,8 @@ function Workspace({ mode, initial }: { mode: Mode; initial: Moment }) {
       </div>
       {isCard ? <Postcard entry={selected} /> : <Palette key={selected.id} entry={selected} />}
       <div className="mt-10 flex flex-wrap justify-between gap-4 border-t border-line pt-6 text-sm text-secondary">
-        <Link href={`/life#${selected.id}`} className="hover:text-accent">
-          阅读这篇手记
+        <Link href="/projects" className="hover:text-accent">
+          返回项目列表
         </Link>
         <Link
           href={`/projects/${isCard ? "palette" : "postcard"}?entry=${encodeURIComponent(selected.id)}`}

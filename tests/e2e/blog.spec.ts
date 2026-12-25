@@ -1,4 +1,123 @@
 import { expect, test } from "@playwright/test";
+import type { SearchEntry } from "../../lib/search";
+
+test("用键盘和侧边封面翻阅收藏，刷新后保留选择", async ({ page }) => {
+  const index: SearchEntry[] = await (await page.request.get("search-index.json")).json();
+  const interests = index.filter((post) => post.section === "life" && post.cover);
+  test.skip(interests.length < 2, "至少需要两件收藏");
+  await page.addInitScript(() => {
+    if (!localStorage.getItem("blog-interest"))
+      localStorage.setItem("blog-interest", "older:previous");
+  });
+  await page.goto("./");
+  await expect(page.getByRole("group", { name: "切换兴趣" })).toHaveCount(0);
+  await expect
+    .poll(() => page.locator(".brand-icon").evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBeGreaterThan(0);
+  const current = page.locator("figcaption");
+  const captions = new Map([
+    ["cs2", "Counter-Strike 2"],
+    ["adele-21", "《21》"],
+    ["bieber-justice", "《Justice》"],
+    ["catch-me", "《猫鼠游戏》"],
+  ]);
+  const checkCaption = async (item: SearchEntry) => {
+    const caption = captions.get(item.slug);
+    if (caption) await expect(current).toHaveText(caption);
+    await expect(page.locator(".prints > .main-print")).toHaveAttribute("data-cover", item.slug);
+    await expect(page.locator(".prints .disc")).toHaveCount(0);
+  };
+  await checkCaption(interests[0]);
+  await expect(page.locator(".prints > .main-print")).toHaveAttribute(
+    "href",
+    new RegExp(`/life/${interests[0].slug}/?$`),
+  );
+  const next = page.getByRole("button", { name: "下一件收藏" });
+  await next.focus();
+  await next.press("Enter");
+  const selected = interests[1];
+  await checkCaption(selected);
+  await expect(next).toBeFocused();
+  await page.reload();
+  await checkCaption(selected);
+  for (let step = 2; step <= interests.length; step++) {
+    await next.click();
+    const item = interests[step % interests.length];
+    await checkCaption(item);
+    const image = page.locator(".prints > .main-print img");
+    if (item.cover) {
+      await expect
+        .poll(() => image.getAttribute("src").then((src) => src?.endsWith(item.cover!)))
+        .toBe(true);
+      await expect
+        .poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth))
+        .toBeGreaterThan(0);
+    }
+  }
+  await expect(page.locator(".outgoing")).toHaveCount(0);
+  const side = page.locator("button.right-print");
+  if (await side.count()) {
+    const title = (await side.getAttribute("aria-label"))!.slice(2);
+    await side.click();
+    await expect(current).toContainText(title);
+    await expect(page.locator(".outgoing")).toHaveCount(0);
+  }
+});
+
+test("窄屏减少动态效果时保留可操作的收藏和搜索", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("./");
+  await expect(page.locator(".intro h1")).toBeVisible();
+  await expect(page.locator(".intro [style]")).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  if (await page.getByRole("button", { name: "上一件收藏" }).count()) {
+    await page.getByRole("button", { name: "上一件收藏" }).click();
+    await expect(page.locator(".outgoing, .prints > [data-cover][style]")).toHaveCount(0);
+  }
+  await page.getByRole("button", { name: "搜索文章" }).click();
+  await expect(page.getByRole("searchbox")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+});
+
+test("目录平滑定位，支持浏览器返回和减少动态效果", async ({ page }) => {
+  await page.setViewportSize({ width: 882, height: 901 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("posts/frontend-interviews/");
+  const toc = page.locator(".toc-inline");
+  await toc.locator("summary").click();
+  const target = page.locator(".prose h2").nth(1);
+  const id = await target.getAttribute("id");
+  const link = toc.locator(`a[href="#${id}"]`);
+  await expect(page.locator("html")).toHaveCSS("scroll-behavior", "smooth");
+  await link.click();
+  await expect(page).toHaveURL((url) => decodeURIComponent(url.hash) === "#" + id);
+  await expect
+    .poll(() => target.evaluate((el) => Math.round(el.getBoundingClientRect().top)))
+    .toBe(32);
+  await expect(link).toHaveAttribute("aria-current", "location");
+  await page.goBack();
+  await expect(page).toHaveURL((url) => !url.hash);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator("html")).toHaveCSS("scroll-behavior", "auto");
+  await page.setViewportSize({ width: 1320, height: 820 });
+  await page.locator(`.toc-side a[href="#${id}"]`).press("Enter");
+  await expect(target).toBeInViewport();
+  await expect(target).not.toHaveAttribute("style", /color/);
+});
+
+test("滚动长文时显示阅读进度，动态偏好变化立即生效", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("posts/frontend-interviews/");
+  const progress = page.locator(".reading-progress");
+  const width = () => progress.evaluate((bar) => bar.getBoundingClientRect().width / innerWidth);
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight / 3));
+  await expect.poll(width).toBeGreaterThan(0);
+  await expect.poll(width).toBeLessThan(1);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect.poll(width).toBe(0);
+});
 
 // Relative URLs keep the GitHub Pages repository prefix in baseURL.
 test("主题内搜索、清空输入和刷新后保留筛选", async ({ page }) => {
@@ -79,23 +198,46 @@ test("Markdown 表格内的相对链接可跳转，MDX 渲染提示、目录和�
   );
 });
 
-test("移动端主题持久化，手记大图支持方向键和关闭", async ({ page }) => {
+test("移动端生活分类、随笔详情与主题持久化", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("life/");
   await page.getByRole("button", { name: "切换深浅主题" }).click();
   await expect(page.locator("html")).toHaveClass(/dark/);
   await page.reload();
   await expect(page.locator("html")).toHaveClass(/dark/);
-  await page
-    .getByRole("button", { name: /放大查看/ })
-    .first()
-    .click();
-  const dialog = page.getByRole("dialog", { name: "浏览手记插画" });
-  await expect(dialog).toContainText("1 /");
-  await page.keyboard.press("ArrowRight");
-  await expect(dialog).toContainText("2 /");
-  await dialog.getByRole("button", { name: "关闭大图" }).click();
-  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("heading", { name: "生活随笔" })).toBeVisible();
+  await expect(page.getByText("山海明信片")).toHaveCount(0);
+  const filter = page.getByRole("navigation", { name: "按分类筛选" }).getByRole("link").nth(1);
+  const category = await filter.innerText();
+  await filter.click();
+  await expect(page).toHaveURL((url) => url.searchParams.get("category") === category);
+  await page.reload();
+  await expect(filter).toHaveAttribute("aria-current", "true");
+  await expect(page.locator(".post-row").first()).toContainText(category);
+  await expect(page.locator(".post-row").filter({ hasNotText: category })).toHaveCount(0);
+  await page.locator(".post-row").first().click();
+  await expect(page.locator(".prose")).toBeVisible();
+  await page.getByRole("link", { name: "返回生活随笔" }).click();
+  await expect(page.locator("h1")).toHaveText("生活随笔");
+});
+
+test("首页封面和全文搜索打开随笔，文章页保持独立", async ({ page }) => {
+  await page.goto("./");
+  const index: SearchEntry[] = await (await page.request.get("search-index.json")).json();
+  const title = index.find((entry) => entry.section === "life" && entry.cover)!.title;
+  await page.locator(".prints > .main-print").click();
+  await expect(page.locator("h1")).toHaveText(title);
+  await expect(page).toHaveURL(/\/life\/[a-z0-9-]+\/?$/);
+  await page.goto("posts/?category=生活随笔");
+  await expect(page.locator(".archive-category").filter({ hasText: "生活随笔" })).toHaveCount(0);
+  await expect(page.locator(".archive-category[aria-current]")).toHaveText("全部");
+  await expect(page.locator(".post-row").first()).toBeVisible();
+  await expect(page.locator(".post-row[data-section=life]")).toHaveCount(0);
+  await page.getByRole("button", { name: "搜索文章" }).click();
+  await page.getByRole("searchbox").fill(title);
+  await page.getByRole("dialog").getByRole("link").filter({ hasText: title }).first().click();
+  await expect(page).toHaveURL(/\/life\/[a-z0-9-]+\/?$/);
+  await expect(page.locator("h1")).toHaveText(title);
 });
 
 test("明信片编辑署名后重新生成本地预览", async ({ page }) => {

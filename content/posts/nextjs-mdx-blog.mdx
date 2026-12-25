@@ -11,7 +11,7 @@ description: 从一份 Markdown 文件出发，串起文章列表、静态页面
 
 ## 先确定文章的地址
 
-假设有一篇文章叫 `slow-mornings.mdx`。去掉扩展名，剩下的 `slow-mornings` 就是这篇文章的路径片段，通常叫作 slug。读者可以通过 `/posts/slow-mornings` 访问它。
+这篇文章的文件名是 `nextjs-mdx-blog.mdx`。去掉扩展名，剩下的 `nextjs-mdx-blog` 就是这篇文章的路径片段，通常叫作 slug。读者可以通过 `/posts/nextjs-mdx-blog` 访问它。
 
 我喜欢让文件名和标题各司其职。标题写给读者看，可以反复推敲。文件名用来生成网址，发布后尽量保持稳定，这样别人保存的书签也就一直有效。
 
@@ -21,10 +21,10 @@ Markdown 文件开头的两条分隔线之间可以放一段 YAML，叫作 front
 
 ```yaml
 ---
-title: 清晨的第一杯咖啡
+title: 用 Next.js 和 MDX 搭建个人博客
 date: "2026-12-01"
-category: 生活随笔
-description: 给一天的开始留出十分钟。
+category: 技术笔记
+description: 从一份 Markdown 文件出发，串起文章列表、静态页面和代码高亮。
 ---
 ```
 

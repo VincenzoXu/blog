@@ -1,15 +1,29 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronDown, List } from "lucide-react";
 
 import type { Section } from "@/lib/markdown";
+import { highlightSection } from "./motion";
 
 export function TableOfContents({ sections }: { sections: Section[] }) {
   const [active, setActive] = useState<string | undefined>(sections[0]?.id);
+  const destination = useRef<string | null>(null);
 
   useEffect(() => {
     const headings = sections.map(({ id }) => document.getElementById(id));
+    // Keep native anchor navigation, including history, focus and scroll margins.
+    let clearHighlight: (() => void) | undefined;
+    function onArrival() {
+      if (!destination.current) return;
+      const heading = document.getElementById(destination.current);
+      destination.current = null;
+      if (!heading?.matches(":target")) return;
+      const { top, bottom } = heading.getBoundingClientRect();
+      if (top < 0 || bottom > window.innerHeight) return;
+      clearHighlight?.();
+      clearHighlight = highlightSection(heading);
+    }
     function update() {
       // Short final sections may never reach the top of the viewport.
       const atEnd =
@@ -30,9 +44,12 @@ export function TableOfContents({ sections }: { sections: Section[] }) {
     }
     update();
     window.addEventListener("scroll", update, { passive: true });
+    document.addEventListener("scrollend", onArrival);
     window.addEventListener("resize", update);
     window.addEventListener("hashchange", update);
     return () => {
+      clearHighlight?.();
+      document.removeEventListener("scrollend", onArrival);
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
       window.removeEventListener("hashchange", update);
@@ -45,6 +62,11 @@ export function TableOfContents({ sections }: { sections: Section[] }) {
         <a
           key={section.id}
           href={`#${section.id}`}
+          onClick={(event) => {
+            if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+              destination.current = section.id;
+            }
+          }}
           aria-current={active === section.id ? "location" : undefined}
           className={section.depth === 3 ? "subheading" : undefined}
         >

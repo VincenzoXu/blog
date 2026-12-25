@@ -3,6 +3,8 @@ node_modules/
 out/
 .vercel/
 .preview/
+.taste-skill/
+.impeccable/
 test-results/
 playwright-report/
 .pnpm-store/

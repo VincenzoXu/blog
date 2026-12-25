@@ -16,14 +16,14 @@ assert.equal(canonical(home), root);
 assert.ok(read("robots.txt").includes(`Sitemap: ${root}sitemap.xml`));
 assert.ok(rss.includes(`href="${root}rss.xml"`));
 assert.ok(home.includes(`href="${prefix}/rss.xml"`));
-const scenery = home.match(/background-image:url\(&quot;([^&]+)&quot;\)/)?.[1];
-assert.ok(scenery?.startsWith(prefix + "/"), "Invalid homepage background URL");
-assert.ok(existsSync(join("out", scenery.slice(prefix.length + 1))), "Missing homepage background");
 assert.ok(existsSync("out/404.html"));
 assert.ok(Array.isArray(posts));
-for (const { slug } of posts) {
-  assert.ok(rss.includes(`<link>${root}posts/${slug}/</link>`), `Missing RSS link: ${slug}`);
-  assert.ok(sitemap.includes(`<loc>${root}posts/${slug}/</loc>`), `Missing sitemap link: ${slug}`);
+for (const { section, slug } of posts) {
+  assert.ok(rss.includes(`<link>${root}${section}/${slug}/</link>`), `Missing RSS link: ${slug}`);
+  assert.ok(
+    sitemap.includes(`<loc>${root}${section}/${slug}/</loc>`),
+    `Missing sitemap link: ${slug}`,
+  );
 }
 
 const urls = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), (match) => match[1]);
@@ -32,7 +32,7 @@ for (const url of urls) {
   assert.ok(url.startsWith(root) && url.endsWith("/"), `Unexpected sitemap URL: ${url}`);
   const html = read(join(url.slice(root.length), "index.html"));
   assert.equal(canonical(html), url);
-  const article = posts.find(({ slug }) => url === `${root}posts/${slug}/`);
+  const article = posts.find(({ section, slug }) => url === `${root}${section}/${slug}/`);
   const image = html.match(/property="og:image" content="([^"]+)"/)?.[1];
   if (article) {
     assert.equal(image, article.cover ? site.origin + prefix + article.cover : undefined, url);
