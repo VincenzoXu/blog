@@ -1,11 +1,14 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { Moon, Search, Sun, X } from "lucide-react";
-import { searchPosts, type SearchEntry } from "@/lib/search";
+import { Moon, Search, Sun } from "lucide-react";
+import type { SearchEntry } from "@/lib/search";
 import { publicPath, site } from "@/lib/site";
+
+const ArticleSearch = dynamic(() => import("./article-search"));
 
 const navigation = [
   ["/", "首页"],
@@ -26,15 +29,41 @@ function toggleTheme() {
 
 export function Header() {
   const current = usePathname();
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [query, setQuery] = useState("");
+  const trigger = useRef<HTMLButtonElement>(null);
+  const loading = useRef(false);
+  const [open, setOpen] = useState(false);
   const [index, setIndex] = useState<SearchEntry[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const results = index ? searchPosts(index, query) : [];
+
+  useEffect(() => {
+    function handleShortcut(event: KeyboardEvent) {
+      if (
+        event.key !== "/" ||
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.repeat ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey
+      )
+        return;
+      if (
+        event.target instanceof HTMLElement &&
+        (event.target.isContentEditable ||
+          event.target.closest("input, textarea, select, [role=dialog]"))
+      )
+        return;
+      event.preventDefault();
+      trigger.current?.click();
+    }
+    window.addEventListener("keydown", handleShortcut);
+    return () => window.removeEventListener("keydown", handleShortcut);
+  }, []);
 
   async function openSearch() {
-    dialog.current?.showModal();
-    if (index) return;
+    setOpen(true);
+    if (index || loading.current) return;
+    loading.current = true;
     setFailed(false);
     try {
       const response = await fetch(publicPath("/search-index.json"));
@@ -42,6 +71,8 @@ export function Header() {
       setIndex(await response.json());
     } catch {
       setFailed(true);
+    } finally {
+      loading.current = false;
     }
   }
 
@@ -77,8 +108,18 @@ export function Header() {
           </nav>
           <span className="hidden h-5 w-px bg-line sm:block" />
           <div className="flex items-center gap-1 sm:gap-3">
-            <button className="icon-button" aria-label="搜索文章" onClick={openSearch}>
-              <Search size={20} />
+            <button
+              ref={trigger}
+              className="search-trigger"
+              aria-label="搜索文章"
+              aria-haspopup="dialog"
+              aria-expanded={open}
+              aria-keyshortcuts="/"
+              onClick={openSearch}
+            >
+              <Search size={18} aria-hidden />
+              <span>搜索文章</span>
+              <kbd aria-hidden>/</kbd>
             </button>
             <button className="icon-button" aria-label="切换深浅主题" onClick={toggleTheme}>
               <Moon size={20} className="dark:hidden" />
@@ -87,66 +128,15 @@ export function Header() {
           </div>
         </div>
       </div>
-      <dialog
-        ref={dialog}
-        aria-label="搜索文章"
-        className="search-dialog"
-        onClose={() => setQuery("")}
-        onClick={(e) => {
-          if (e.target === dialog.current) dialog.current?.close();
-        }}
-      >
-        <div className="flex items-center gap-3 border-b border-line p-4">
-          <Search size={20} />
-          <input
-            type="search"
-            placeholder="搜索标题、正文、分类或标签…"
-            aria-label="全文搜索"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            className="w-full min-w-0 outline-none"
-          />
-          <button
-            aria-label="关闭搜索"
-            className="icon-button"
-            onClick={() => dialog.current?.close()}
-          >
-            <X size={19} />
-          </button>
-        </div>
-        <div className="max-h-[52dvh] overflow-auto p-3" aria-live="polite">
-          {results.map(({ post: p, snippet }) => (
-            <Link
-              key={p.slug}
-              className="block rounded-lg px-3 py-4 hover:bg-line"
-              href={`/posts/${p.slug}`}
-              onClick={() => dialog.current?.close()}
-            >
-              <span className="mb-1 block text-sm text-muted">
-                {p.date} · {p.category}
-              </span>
-              <span className="font-semibold">{p.title}</span>
-              <span className="mt-1 block text-sm leading-relaxed text-secondary wrap-anywhere">
-                {snippet}
-              </span>
-            </Link>
-          ))}
-          {failed ? (
-            <div className="p-6 text-center">
-              加载失败，
-              <button onClick={openSearch} className="text-accent">
-                重新加载
-              </button>
-            </div>
-          ) : !index ? (
-            <p className="p-6 text-center text-muted">正在加载文章…</p>
-          ) : (
-            !results.length && (
-              <p className="p-6 text-center text-muted">没有找到相关文章，换个关键词试试。</p>
-            )
-          )}
-        </div>
-      </dialog>
+      {open && (
+        <ArticleSearch
+          index={index}
+          failed={failed}
+          onRetry={openSearch}
+          onClose={() => setOpen(false)}
+          trigger={trigger}
+        />
+      )}
     </header>
   );
 }

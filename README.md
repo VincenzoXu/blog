@@ -23,14 +23,32 @@ pnpm dev
 | `pnpm format:check` | 检查 Prettier 格式，不修改文件                 |
 | `pnpm format`       | 按项目配置格式化源码、样式、文章和文档         |
 | `pnpm typecheck`    | 生成路由类型并检查 TypeScript                  |
+| `pnpm test`         | 用 Node.js 测试文章处理、标签、筛选链接和搜索  |
+| `pnpm test:e2e`     | 用 Playwright 在 Chromium 中测试生产构建       |
 | `pnpm build`        | 构建生产版本，检查所有文章能否编译             |
 | `pnpm start`        | 在本地运行默认模式构建出的 Next.js 服务        |
 | `pnpm check:pages`  | 检查 GitHub Pages 静态导出的链接、资源和订阅源 |
+
+## 自动化测试
+
+单元测试位于 [tests/unit](tests/unit)，使用 Node.js 24 内置的测试工具直接加载 TypeScript，无需启动网站。浏览器测试位于 [tests/e2e](tests/e2e)，首次运行前安装 Chromium 无界面版本。
+
+```sh
+pnpm test
+pnpm exec playwright install --only-shell chromium
+pnpm build
+pnpm test:e2e
+```
+
+保持构建和测试时的 `DEPLOY_TARGET`、`SITE_URL` 一致。[Playwright 配置](playwright.config.ts) 会在本机 4173 端口自动启动和关闭预览服务。默认模式运行 Next.js，Pages 模式将 `out/` 挂载到实际子路径，测试始终只访问本机博客。Linux 首次运行可在安装浏览器时加 `--with-deps`。
+
+浏览器测试会操作文章筛选、全文搜索和重试、深浅主题、手记大图与明信片预览，还会打开面试索引和 MDX 示例检查表格链接、提示、目录与代码高亮。如果删除示例文章或修改标题，请同步调整 [测试用例](tests/e2e/blog.spec.ts)。
 
 ## 换成自己的内容
 
 - 在 `lib/site.ts` 修改作者名、站点描述和首页介绍，在 `app/about/page.tsx` 修改关于页。
 - `app/globals.css` 定义配色和排版，`app/showcase.css` 定义项目、手记和交互动效。动效尊重系统的减少动态效果偏好。
+- `components/ui` 从 shadcn/ui 的 Base UI 版本按需引入 [Dialog](https://ui.shadcn.com/r/styles/base-nova/dialog.json) 和 [Input](https://ui.shadcn.com/r/styles/base-nova/input.json) 源码，保留站点样式和[上游许可](components/ui/LICENSE.md)。全文搜索与手记大图共用弹窗，搜索和明信片署名共用输入框。组件直接在本地维护，未安装 CLI 或额外样式工具。
 - 首页的雪山、海岸和松林插画位于 `public/images`，切换选项在 `components/scenery.tsx` 中维护。访客选择的风景保存在当前浏览器。
 - `content/posts` 下的 `.md` 和 `.mdx` 都会发布，包括日期写在未来的文章。草稿请放在目录外。同名文件会生成相同的网址，请勿同时保留同名的两种格式。
 
@@ -68,7 +86,13 @@ description: 在这里写一句简短的摘要。
 
 除 `topic` 和 `tags` 外，上述字段均必填。日期使用 YYYY-MM-DD。文章按日期降序排列，首页显示前三篇。阅读时间根据正文长度估算。
 
-一般文章直接写 `.md`，支持表格、代码高亮、目录、搜索和 RSS。需要在正文嵌入组件（例如 `<Note>提示</Note>`）时再选 `.mdx`。组件与代码语言列表见 `components/article-body.tsx`。MDX 会执行 JavaScript，只放入自己编写或检查过的文件。
+一般文章直接写 `.md`，支持表格、代码高亮、目录、搜索和 RSS。需要在正文嵌入组件（例如 `<Note>提示</Note>`）时再选 `.mdx`。MDX 会执行 JavaScript，只放入自己编写或检查过的文件。
+
+阅读源码时，可以按文章从文件到页面的顺序了解处理过程。
+
+1. [lib/posts.ts](lib/posts.ts) 读取文件，校验文章头部，整理标签、封面和阅读时间。
+2. [lib/markdown.ts](lib/markdown.ts) 统一 Markdown 和 MDX 的语法配置。`searchableText` 只解析文本生成索引，`compileArticle` 编译正文、生成目录、转换链接并应用 Shiki 高亮。
+3. [components/article-body.tsx](components/article-body.tsx) 显示目录与正文，在这里注册 `Note` 等自定义组件。
 
 ## 主题与标签
 
@@ -87,7 +111,7 @@ description: 在这里写一句简短的摘要。
 
 - Markdown 的二级和三级标题自动生成目录。宽屏会在右侧显示当前章节，窄屏可在正文上方展开目录。
 - 文章列表可按分类、主题、知识点组合筛选，复制地址即可分享结果。再次点击已选标签会取消选择。
-- 搜索框打开时加载 `/search-index.json`。输入空格分隔的关键词，匹配全部关键词的文章会按标题、元数据、正文的命中情况排序。正文索引包括代码块，不包含 MDX 表达式或组件属性。
+- 点击顶部搜索按钮或在输入框外按 `/` 打开全文搜索，按 `Esc` 关闭。第一次打开时加载搜索弹窗和 `/search-index.json`。输入空格分隔的关键词，匹配全部关键词的文章会按标题、元数据、正文的命中情况排序。正文索引包括代码块，不包含 MDX 表达式或组件属性。
 - 页脚的 [RSS 订阅](/rss.xml) 提供文章摘要和原文链接。构建时会同步刷新订阅源、全文索引和站点地图。生产环境请检查 `SITE_URL`。
 
 ## 启用文章评论（可选）
@@ -122,10 +146,10 @@ description: 在这里写一句简短的摘要。
 
 ### GitHub Pages 自动部署
 
-1. 在 GitHub 创建或选择仓库，关联本地仓库。当前分支为 `master`，工作流兼容名为 `master` 或 `main` 的默认分支。
+1. 在 GitHub 创建或选择仓库，关联本地仓库。当前分支为 `main`，工作流兼容名为 `master` 或 `main` 的默认分支。
 2. 在仓库 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。首次启用 Pages 需要有仓库管理权限。
 3. 将包含 [`.github/workflows/pages.yml`](.github/workflows/pages.yml) 的代码推送到默认分支。若已提前推送，可在 **Actions → Deploy blog to GitHub Pages → Run workflow** 选择默认分支手动运行。
-4. 工作流从 Pages 读取公开地址，按锁文件安装依赖，生成并检查 `out/`，检查通过后仅发布该目录。在 Actions 的部署记录中可查看站点地址。使用内置的 `GITHUB_TOKEN`，无需额外创建令牌。
+4. 工作流从 Pages 读取公开地址，按锁文件安装依赖。格式、Lint、类型和单元测试通过后，生成 `out/`，再执行静态检查和浏览器测试。全部通过后仅发布该目录。在 Actions 的部署记录中可查看站点地址。使用内置的 `GITHUB_TOKEN`，无需额外创建令牌。
 
 在 **Settings → Secrets and variables → Actions → Variables** 添加可选的仓库变量：
 
@@ -139,9 +163,10 @@ $env:DEPLOY_TARGET = "github-pages"
 $env:SITE_URL = "https://username.github.io/blog"
 pnpm build
 pnpm check:pages
+pnpm test:e2e
 ```
 
-预览时用静态 HTTP 服务器把 `out/` 挂载在与站点地址相同的路径下，例如 `/blog/`。若只想从本地根目录预览，把 `SITE_URL` 设为 `http://localhost:4173` 后重新构建，运行 `pnpm dlx serve out -l 4173`。静态导出不使用 `pnpm start`。
+在同一终端运行 `pnpm exec node scripts/serve-pages.mjs` 可手动预览静态产物。使用示例网址构建时，打开 [本地项目站点](http://127.0.0.1:4173/blog/)。静态导出不使用 `pnpm start`。
 
 恢复本地默认模式时，打开新终端或运行以下命令。如果在 `.env.local` 中也设置了这两个值，请同步调整。
 

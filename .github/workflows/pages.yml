@@ -30,6 +30,12 @@ jobs:
         id: pages
         uses: actions/configure-pages@v6
       - run: pnpm install --frozen-lockfile
+      - name: Check formatting, lint, types and unit tests
+        run: |
+          pnpm format:check
+          pnpm lint
+          pnpm typecheck
+          pnpm test
       - name: Build and verify static site
         env:
           DEPLOY_TARGET: ${{ vars.DEPLOY_TARGET || 'github-pages' }}
@@ -42,6 +48,13 @@ jobs:
           test -n "$SITE_URL"
           pnpm build
           pnpm check:pages
+      - name: Test exported pages in Chromium
+        env:
+          DEPLOY_TARGET: github-pages
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          pnpm exec playwright install --with-deps --only-shell chromium
+          pnpm test:e2e
       - uses: actions/upload-pages-artifact@v4
         with:
           path: out

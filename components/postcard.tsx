@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Download } from "lucide-react";
 import type { Moment } from "@/content/life";
 import { publicPath } from "@/lib/site";
+import { Input } from "./ui/input";
 
 function drawCard(
   canvas: HTMLCanvasElement,
@@ -189,7 +190,7 @@ export function Postcard({ entry }: { entry: Moment }) {
           使用手记原文
         </button>
         <label htmlFor="signature">署名</label>
-        <input
+        <Input
           id="signature"
           value={signature}
           placeholder="选填"

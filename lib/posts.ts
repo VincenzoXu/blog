@@ -2,6 +2,7 @@ import { cache } from "react";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import matter from "gray-matter";
+import type { ArticleSource } from "./markdown";
 import { topics } from "./tags";
 
 const directory = path.join(process.cwd(), "content", "posts");
@@ -38,8 +39,33 @@ export type Post = {
   minutes: number;
 };
 
-async function loadPost(filename: string) {
-  const format: "md" | "mdx" = filename.endsWith(".mdx") ? "mdx" : "md";
+function hasText(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+function isDate(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    Number.isFinite(Date.parse(value)) &&
+    new Date(value).toISOString().slice(0, 10) === value
+  );
+}
+
+function resolveCover(cover: unknown, topic: string, tags: string[], filename: string) {
+  if (cover === false) return undefined;
+  if (cover == null) {
+    const icon = topicCovers.get(tags[0]) ?? topicCovers.get(topic);
+    return icon ? `/images/tech/${icon}.webp` : undefined;
+  }
+  if (typeof cover !== "string" || !/^\/[^/]/.test(cover)) {
+    throw new Error(`${filename} 的 cover 应为站内路径或 false`);
+  }
+  return cover;
+}
+
+async function loadPost(filename: string): Promise<ArticleSource & { post: Post }> {
+  const format = filename.endsWith(".mdx") ? "mdx" : "md";
   const slug = path.basename(filename, "." + format);
   const { data, content } = matter(await readFile(path.join(directory, filename), "utf8"));
   const { title, description, category, cover, topic = "综合", tags = [] } = data;
@@ -47,22 +73,18 @@ async function loadPost(filename: string) {
     throw new Error(`${filename} 的 topic 请选择：${topics.join("、")}`);
   }
   const date = data.date instanceof Date ? data.date.toISOString().slice(0, 10) : data.date;
-  if (
-    !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) ||
-    ![title, description, category].every((value) => typeof value === "string" && value.trim()) ||
-    !Array.isArray(tags) ||
-    !tags.every((tag) => typeof tag === "string" && tag.trim()) ||
-    typeof date !== "string" ||
-    !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
-    !Number.isFinite(Date.parse(date)) ||
-    new Date(date).toISOString().slice(0, 10) !== date ||
-    (cover != null && cover !== false && (typeof cover !== "string" || !/^\/[^/]/.test(cover)))
-  ) {
-    throw new Error(`请检查 ${filename} 的文件名和文章元数据，格式见 README.md`);
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+    throw new Error(`${filename} 的文件名只能使用小写字母、数字和分隔用的连字符`);
+  }
+  if (![title, description, category].every(hasText)) {
+    throw new Error(`${filename} 的 title、description、category 均为必填文本`);
+  }
+  if (!isDate(date)) throw new Error(`${filename} 的 date 应为有效的 YYYY-MM-DD 日期`);
+  if (!Array.isArray(tags) || !tags.every(hasText)) {
+    throw new Error(`${filename} 的 tags 应为非空字符串组成的数组`);
   }
   const words = content.match(/[\p{Script=Han}]|[\w]+/gu)?.length ?? 0;
-  const labels = [...new Set(tags.map((tag: string) => tag.trim()))].filter((tag) => tag !== topic);
-  const icon = topicCovers.get(labels[0]) ?? topicCovers.get(topic);
+  const labels = [...new Set(tags.map((tag) => tag.trim()))].filter((tag) => tag !== topic);
   const post: Post = {
     slug,
     title,
@@ -71,8 +93,7 @@ async function loadPost(filename: string) {
     category: category.trim(),
     topic,
     tags: labels,
-    cover:
-      cover === false ? undefined : (cover ?? (icon ? `/images/tech/${icon}.webp` : undefined)),
+    cover: resolveCover(cover, topic, labels, filename),
     minutes: Math.max(1, Math.ceil(words / 300)),
   };
   return { post, content, format };

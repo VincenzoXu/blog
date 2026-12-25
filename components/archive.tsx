@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Search } from "lucide-react";
+import { SearchField } from "./ui/search-field";
 import { archiveUrl, type ArchiveFilter } from "@/lib/archive";
 import type { Post } from "@/lib/posts";
 import { searchTags, topics } from "@/lib/tags";
@@ -18,17 +18,13 @@ function TopicTags({ tags, category, topic, tag }: ArchiveFilter & { tags: strin
   return (
     <nav className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm" aria-label="按知识点筛选">
       {tags.length > 0 && (
-        <label className="inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1 text-muted focus-within:border-accent">
-          <Search size={14} aria-hidden />
-          <input
-            type="search"
-            aria-label={`搜索 ${topic} 下的小标签`}
-            placeholder="搜索小标签"
-            className="w-24 text-ink outline-none placeholder:text-muted"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-        </label>
+        <SearchField
+          compact
+          label={`搜索 ${topic} 下的小标签`}
+          placeholder="搜索小标签"
+          value={query}
+          onChange={setQuery}
+        />
       )}
       {tag && !visible.includes(tag) && (
         <Link

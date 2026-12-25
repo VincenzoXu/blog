@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { ChevronDown, List } from "lucide-react";
 
-export type Section = { id: string; title: string; depth: number };
+import type { Section } from "@/lib/markdown";
 
 export function TableOfContents({ sections }: { sections: Section[] }) {
   const [active, setActive] = useState<string | undefined>(sections[0]?.id);

@@ -90,13 +90,13 @@
   cursor: zoom-in;
 }
 .lightbox {
+  top: 50%;
+  transform: translateY(-50%);
   width: min(92%, 910px);
-  margin: auto;
-  border-radius: 14px;
-  background: var(--paper);
-  color: var(--ink);
+  max-height: 96dvh;
+  overflow-y: auto;
 }
-.lightbox::backdrop {
+.modal-backdrop:has(~ .lightbox) {
   background: #0b171fcc;
   backdrop-filter: blur(8px);
 }
@@ -293,8 +293,7 @@
     animation: scenery-in 0.6s ease-out both;
   }
   .hero .shell,
-  .lightbox[open],
-  .search-dialog[open],
+  .modal-popup[data-open],
   .palette {
     animation: panel-in 0.32s ease-out;
   }

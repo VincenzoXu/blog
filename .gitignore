@@ -9,4 +9,6 @@ next-env.d.ts
 *.log
 .DS_Store
 .preview/
+test-results/
+playwright-report/
 .pnpm-store/

@@ -1,30 +1,27 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Mail, Maximize2, X } from "lucide-react";
 import type { Moment } from "@/content/life";
 import { publicPath } from "@/lib/site";
+import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "./ui/dialog";
 
 export function Journal({ entries }: { entries: Moment[] }) {
-  const dialog = useRef<HTMLDialogElement>(null);
   const [index, setIndex] = useState(0);
   const current = entries[index];
   const step = (direction: number) =>
     setIndex((previous) => (previous + direction + entries.length) % entries.length);
   return (
-    <>
+    <Dialog>
       <ol className="border-y border-line divide-y divide-line">
         {entries.map((entry, i) => (
           <li className="journal-entry" key={entry.id} id={entry.id}>
-            <button
+            <DialogTrigger
               aria-label={`放大查看：${entry.title}`}
               className="journal-image group"
-              onClick={() => {
-                setIndex(i);
-                dialog.current?.showModal();
-              }}
+              onClick={() => setIndex(i)}
             >
               <Image
                 alt={entry.alt}
@@ -37,7 +34,7 @@ export function Journal({ entries }: { entries: Moment[] }) {
                 size={18}
                 className="absolute right-4 bottom-4 text-white drop-shadow-md"
               />
-            </button>
+            </DialogTrigger>
             <div>
               <time className="text-sm tracking-wide text-muted" dateTime={entry.date}>
                 {entry.date.replaceAll("-", ".")}
@@ -54,26 +51,21 @@ export function Journal({ entries }: { entries: Moment[] }) {
           </li>
         ))}
       </ol>
-      <dialog
+      <DialogContent
         className="lightbox"
-        aria-label="浏览手记插画"
-        ref={dialog}
-        onClick={(e) => {
-          if (e.target === dialog.current) dialog.current?.close();
-        }}
         onKeyDown={(e) => {
           if (e.key === "ArrowLeft") step(-1);
           if (e.key === "ArrowRight") step(1);
         }}
       >
+        <DialogTitle className="sr-only">浏览手记插画</DialogTitle>
         <div className="relative">
-          <button
+          <DialogClose
             aria-label="关闭大图"
-            onClick={() => dialog.current?.close()}
             className="absolute top-3 right-3 z-10 rounded-full bg-black/50 p-2 text-white hover:bg-black/75"
           >
             <X size={20} />
-          </button>
+          </DialogClose>
           <Image
             key={current.id}
             src={publicPath(current.image)}
@@ -107,7 +99,7 @@ export function Journal({ entries }: { entries: Moment[] }) {
             </button>
           </div>
         </div>
-      </dialog>
-    </>
+      </DialogContent>
+    </Dialog>
   );
 }

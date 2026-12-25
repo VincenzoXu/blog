@@ -70,7 +70,7 @@ export default async function Article(props: Props) {
         ))}
       </nav>
       <div className="mt-8 border-t border-line pt-8">
-        <ArticleBody source={content} format={format} />
+        <ArticleBody content={content} format={format} />
       </div>
       <Link
         href="/posts"
