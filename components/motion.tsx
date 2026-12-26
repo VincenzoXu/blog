@@ -200,6 +200,12 @@ export function InteractionMotion() {
         if (link.matches(".prints > [data-cover]")) {
           move(link.querySelector(".print"), over, { y: over ? -6 : 0 });
         }
+        if (link.matches(".life-tile")) {
+          move(link.querySelector(".life-art"), over, {
+            y: over ? -4 : 0,
+            scale: over ? 1.035 : 1,
+          });
+        }
         if (link.matches(".post-row")) {
           move(link.querySelector("img"), over, { scale: over ? 1.05 : 1 });
         }

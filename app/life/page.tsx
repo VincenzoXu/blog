@@ -1,5 +1,6 @@
 import { Suspense } from "react";
-import { Archive, FilteredArchive } from "@/components/archive";
+import { LifeArchive, FilteredLife } from "./life-archive";
+import "./life.css";
 import { listPosts } from "@/lib/posts";
 
 export const metadata = {
@@ -11,8 +12,8 @@ export const metadata = {
 export default async function LifePage() {
   const posts = await listPosts("life");
   return (
-    <Suspense fallback={<Archive posts={posts} life />}>
-      <FilteredArchive posts={posts} life />
+    <Suspense fallback={<LifeArchive posts={posts} />}>
+      <FilteredLife posts={posts} />
     </Suspense>
   );
 }

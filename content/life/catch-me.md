@@ -5,6 +5,9 @@ category: 影视
 work: 猫鼠游戏
 tags: [电影]
 cover: /images/interests/catch-me.jpg
+source:
+  label: 电影资料
+  url: https://amblin.com/movie/catch-me-if-you-can/
 description: 弗兰克可以扮成许多人，到了圣诞夜，他却总想给那个知道他是谁的人打电话。
 ---
 
@@ -17,5 +20,3 @@ description: 弗兰克可以扮成许多人，到了圣诞夜，他却总想给�
 到了圣诞夜，他给一直追查他的卡尔打电话。这个选择很奇怪，又很自然。给别人打电话，他得先想好今晚自己叫什么、在哪里工作。打给卡尔，倒可以省去这一步。
 
 卡尔笑起来的时候，追逐突然慢了下来。前面那些热闹的场面里，弗兰克身边挤满了人。直到这通电话，才看清他有多孤单。
-
-[查看《猫鼠游戏》电影资料](https://amblin.com/movie/catch-me-if-you-can/)

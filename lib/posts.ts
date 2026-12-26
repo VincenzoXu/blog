@@ -39,6 +39,7 @@ export type Post = {
   tags: string[];
   cover?: string;
   work?: string;
+  source?: { label: string; url: string };
   minutes: number;
 };
 
@@ -87,6 +88,7 @@ async function loadPost(
     category,
     cover,
     work,
+    source,
     topic = section === "life" ? (work ?? category) : "综合",
     tags = [],
   } = data;
@@ -102,6 +104,15 @@ async function loadPost(
   }
   if (work !== undefined && !hasText(work))
     throw new Error(`${filename} 的 work 应为非空文本，纯数字名称请加引号`);
+  if (
+    source !== undefined &&
+    (!hasText(source?.label) ||
+      !hasText(source?.url) ||
+      !URL.canParse(source.url) ||
+      new URL(source.url).protocol !== "https:")
+  ) {
+    throw new Error(`${filename} 的 source 需要提供 label 和有效的 HTTPS 链接 url`);
+  }
   if (!hasText(topic)) throw new Error(`${filename} 的 topic 应为非空文本`);
   if (!isDate(date)) throw new Error(`${filename} 的 date 应为有效的 YYYY-MM-DD 日期`);
   if (!Array.isArray(tags) || !tags.every(hasText)) {
@@ -117,6 +128,7 @@ async function loadPost(
     date,
     category: category.trim(),
     work: work?.trim(),
+    source: source && { label: source.label.trim(), url: source.url.trim() },
     topic,
     tags: labels,
     cover: resolveCover(cover, topic, labels, filename, section),

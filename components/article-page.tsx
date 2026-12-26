@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { ArticleBody } from "@/components/article-body";
+import { WorkSource } from "@/components/work-source";
+import { relatedLife } from "@/lib/life";
 import { PostMeta } from "@/components/posts";
-import { getPosts, type Section } from "@/lib/posts";
+import { getPosts, listPosts, type Section } from "@/lib/posts";
 import { site, publicPath } from "@/lib/site";
 import { archiveUrl } from "@/lib/archive";
 import { giscus } from "@/lib/giscus";
@@ -46,6 +48,7 @@ export async function articleMetadata(props: Props): Promise<Metadata> {
 export default async function Article(props: Props) {
   const { post, content, format } = await findEntry(props);
   const life = post.section === "life";
+  const related = life ? relatedLife(await listPosts("life"), post) : [];
   const back = life ? "/life" : "/posts";
   return (
     <article className="reading post-reading">
@@ -88,7 +91,28 @@ export default async function Article(props: Props) {
       </div>
       <div className="mt-6 border-t border-line pt-6 sm:mt-8 sm:pt-8">
         <ArticleBody content={content} format={format} section={post.section} />
+        {life && post.source && (
+          <div className="mt-4">
+            <WorkSource post={post} />
+          </div>
+        )}
       </div>
+      {related.length > 0 && (
+        <nav className="mt-10 border-t border-line pt-6" aria-label="继续阅读">
+          <h2 className="mb-3 text-lg font-semibold">继续阅读</h2>
+          {related.map((next) => (
+            <Link
+              key={next.slug}
+              className="flex items-center gap-3 py-3 hover:text-accent"
+              href={`/life/${next.slug}`}
+            >
+              <span className="shrink-0 text-sm text-accent">{next.category}</span>
+              <span>{next.title}</span>
+              <ArrowRight size={16} className="ml-auto shrink-0" />
+            </Link>
+          ))}
+        </nav>
+      )}
       <Link
         href={back}
         className="mt-12 inline-flex items-center gap-2 text-muted hover:text-accent"

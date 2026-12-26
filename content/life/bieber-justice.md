@@ -5,6 +5,9 @@ category: 音乐
 work: Justice
 topic: Justin Bieber
 cover: /images/interests/justice.jpg
+source:
+  label: Apple Music
+  url: https://music.apple.com/us/album/justice/1556175419
 description: 听《Peaches》时，最舍不得跳过的部分，是人声渐渐退到后面那一小段。
 ---
 
@@ -17,5 +20,3 @@ Justin Bieber、Daniel Caesar 和 Giveon 的声音轮流出现，音色相差很
 最喜欢的是快结束的时候。人声往后退，原来垫在下面的键盘声一下清楚了。要是这时切到下一首，总觉得还有半句话没说完。
 
 把它和 [Adele 的《21》](./adele-21.md) 放在一起听也很有趣。一个让人想在傍晚多走两条街，一个适合回家以后，安安静静坐一会儿。
-
-[在 Apple Music 打开《Justice》](https://music.apple.com/us/album/justice/1556175419)

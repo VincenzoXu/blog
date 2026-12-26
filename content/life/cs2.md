@@ -5,6 +5,9 @@ category: 游戏
 work: Counter-Strike 2
 tags: [CS2, 团队配合]
 cover: /images/interests/cs2.jpg
+source:
+  label: Steam
+  url: https://store.steampowered.com/app/730/CounterStrike_2/
 description: 同一个拐角，早出去两秒和晚出去两秒，打的可能是两场完全不同的对局。
 ---
 
@@ -21,5 +24,3 @@ description: 同一个拐角，早出去两秒和晚出去两秒，打的可能�
 有个很简单的办法可以看清这段距离。把视角切到第二个人，在第一声枪响时暂停。如果屏幕上只看得见队友的背和一堵墙，就知道那两秒差在哪儿了。
 
 所以比起一句「一起走」，我更喜欢听到一句具体的「等我闪」。这句话很短，却让两个人都知道下一步该在什么时候发生。
-
-[Counter-Strike 2 在 Steam 上的主页](https://store.steampowered.com/app/730/CounterStrike_2/)

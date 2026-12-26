@@ -279,9 +279,10 @@ test("移动端生活分类、随笔详情与主题持久化", async ({ page }) 
   await expect(page).toHaveURL((url) => url.searchParams.get("category") === category);
   await page.reload();
   await expect(filter).toHaveAttribute("aria-current", "true");
-  await expect(page.locator(".post-row").first()).toContainText(category);
-  await expect(page.locator(".post-row").filter({ hasNotText: category })).toHaveCount(0);
-  await page.locator(".post-row").first().click();
+  const entries = page.getByRole("list", { name: "收藏墙" }).getByRole("listitem");
+  await expect(entries.first()).toContainText(category);
+  await expect(entries.filter({ hasNotText: category })).toHaveCount(0);
+  await entries.first().getByRole("link").first().click();
   await expect(page.locator(".prose")).toBeVisible();
   await page.getByRole("link", { name: "返回生活随笔" }).click();
   await expect(page.locator("h1")).toHaveText("生活随笔");

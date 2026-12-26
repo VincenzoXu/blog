@@ -35,8 +35,16 @@ export function PostMeta({ post, linked = false }: { post: Post; linked?: boolea
   );
 }
 
-export function PostList({ posts, featured = false }: { posts: Post[]; featured?: boolean }) {
-  const Title = featured ? "h3" : "h2";
+export function PostList({
+  posts,
+  featured = false,
+  nested = false,
+}: {
+  posts: Post[];
+  featured?: boolean;
+  nested?: boolean;
+}) {
+  const Title = featured || nested ? "h3" : "h2";
   if (!posts.length) return <p className="py-12 text-muted">还没有发布文章。</p>;
   return (
     <ul className="divide-y divide-line">

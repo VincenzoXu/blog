@@ -5,6 +5,9 @@ category: 音乐
 work: "21"
 topic: Adele
 cover: /images/interests/21.jpg
+source:
+  label: Apple Music
+  url: https://music.apple.com/us/album/21/1544491232
 description: 从开场的鼓点到最后的钢琴，专辑的顺序改变了我听最后一首歌的心情。
 ---
 
@@ -17,5 +20,3 @@ description: 从开场的鼓点到最后的钢琴，专辑的顺序改变了我�
 到了最后一首，只剩下一架钢琴和一个人声。前面那些热闹还留在耳朵里，这点空白就变得很大。
 
 这也是我偶尔想把随机播放关掉的原因。有些歌前面接了什么，和这首歌本身一样值得听。
-
-[在 Apple Music 打开《21》](https://music.apple.com/us/album/21/1544491232)

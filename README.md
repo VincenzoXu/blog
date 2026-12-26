@@ -63,6 +63,9 @@ date: "2026-12-25"
 category: 游戏
 description: 看一段回放时，发现自己总比队友早走两步。
 cover: /images/interests/cs2.jpg
+source:
+  label: Steam
+  url: https://store.steampowered.com/app/730/CounterStrike_2/
 ---
 
 ## 从队友的视角看
@@ -73,7 +76,10 @@ cover: /images/interests/cs2.jpg
 - `title`、`date`、`category` 和 `description` 必填。为新兴趣填写新的分类名，例如「摄影」，生活页会自动生成对应的筛选入口。`topic` 和 `tags` 可补充作品名和搜索关键词。
 - 把图片放入 `public/images/interests/`，`cover` 填以 `/images/` 开头的站内路径。首页轮播收录所有带封面的随笔，按日期从新到旧排列，同日按文件名升序。音乐使用方形封面，其余分类按竖版海报展示。省略 `cover` 或设为 `false` 时，随笔仍可阅读和搜索。
 - 用 `work` 单独配置首页轮播的作品名，例如 `work: Counter-Strike 2`、`work: "21"`、`work: 猫鼠游戏`。音乐和影视会自动加书名号，纯数字名称请用引号。未填写时显示 `topic`，也没有主题时显示分类。随笔列表和详情页继续显示 `title`。
-- 点击中央封面或作品名进入正文。读者的翻阅位置保存在本机，当最新一篇带封面的随笔发生变化时，首页优先展示它。首页「生活随笔」另列出最近三篇，包括无封面的随笔。
+- 点击中央封面或作品名进入正文。读者的翻阅位置保存在本机，当最新一篇带封面的随笔发生变化时，首页优先展示它。首页「生活随笔」另列出最近四篇，包括无封面的随笔。
+- 生活页默认展示收藏墙。填写 `work` 后，`category`、`work` 和 `topic` 都相同的随笔会共用一张卡片。音乐专辑可把歌手写进 `topic`，区分同名作品。未填 `work` 的随笔单独展示。没有封面时用作品名或标题的首字代替。
+- 可选的 `source` 提供作品资料入口。填写显示文字 `label` 和 HTTPS 地址 `url`，链接会出现在收藏墙及正文末尾。正文下方的「继续阅读」优先推荐同一作品或相同分类的其他随笔。
+- 切到「时间线」可以逐月回看每一篇随笔。两种视图都可以按分类、作品名、作者（`topic`）、标题、摘要和标签查找，空格分隔的关键词需要同时匹配。复制当前网址可分享筛选结果，例如 `/life?view=timeline&category=音乐&q=Adele`。搜索正文仍可用全站搜索。
 - 生活随笔与技术文章各自归档，共用 Markdown / MDX 渲染、全文搜索、RSS 和站点地图。用 `[上一篇](./cs2.md)` 链接同目录的随笔。运行 `pnpm dev` 后刷新预览，线上内容在重新构建部署后更新。
 - 本站的封面来自 [CS2 的 Steam 商店](https://store.steampowered.com/app/730/CounterStrike_2/)、Apple Music 的 [21](https://music.apple.com/us/album/21/1544491232) 和 [Justice](https://music.apple.com/us/album/justice/1556175419)，以及 [Amblin 的《猫鼠游戏》海报](https://amblin.com/movie/catch-me-if-you-can/)。版权归各自权利人。仓库内只保存封面，不含音视频。
 
