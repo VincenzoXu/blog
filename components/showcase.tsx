@@ -24,7 +24,7 @@ export function ProjectList({ featured = false }: { featured?: boolean }) {
   const Title = featured ? "h3" : "h2";
   const list = featured ? projects.slice(0, 2) : projects;
   return (
-    <ul className="grid gap-9 sm:grid-cols-2 sm:gap-8">
+    <ul className={`grid gap-9 sm:grid-cols-2 sm:gap-8 ${featured ? "" : "lg:grid-cols-3"}`}>
       {list.map((project) => (
         <li key={project.href}>
           <Link className="project-link group block" href={project.href}>
@@ -37,6 +37,22 @@ export function ProjectList({ featured = false }: { featured?: boolean }) {
                 height={475}
                 className="size-full object-cover"
               />
+              {project.href === "/projects/devtools" && (
+                <div className="mini-terminal">
+                  <div>
+                    <i />
+                    <i />
+                    <i />
+                  </div>
+                  <code>
+                    <span>❯</span> {'btoa("Siren")'}
+                  </code>
+                  <code>U2lyZW4=</code>
+                  <code>
+                    <span>❯</span> ▍
+                  </code>
+                </div>
+              )}
               {project.href === "/projects/postcard" && (
                 <div className="mini-postcard">
                   <Image

@@ -84,8 +84,9 @@ cover: /images/interests/cs2.jpg
 ## 项目与插画
 
 - 在 `content/projects.ts` 添加作品，填写标题、简介、访问链接、封面和技术栈。首页显示前两个项目，`/projects` 展示完整列表。
-- [content/illustrations.ts](content/illustrations.ts) 保存山海明信片和山野色卡使用的插画、默认寄语与配色。每幅插画有独立的 `id`，与生活随笔分开维护。
-- 在 `/projects/postcard` 修改寄语和署名后，可保存 1440 × 1080 的 PNG。寄语最多 52 个字符，署名最多 18 个字符。图片由浏览器生成，输入内容不会上传或持久保存。
+- 在 `/projects/devtools` 双向转换 Unix 时间戳和当地时间。默认时区为中国上海，自动识别时整数部分不超过 10 位按秒处理，较早的毫秒时间戳可手动选择单位。还支持 UTF-8 文本与 Base64 互转、JSON 格式化与压缩、URL 参数值编解码。输入只在当前页面内处理，不上传或持久保存。
+- [content/illustrations.ts](content/illustrations.ts) 保存明信片和山野色卡使用的插画、默认寄语与配色。每幅插画有独立的 `id`，与生活随笔分开维护。
+- 在 `/projects/postcard` 选择示例插画或导入 JPG、PNG、WebP、AVIF 图片。导入后可调整取景位置或显示全图。寄语、底部文字和署名分别最多 52、36 和 18 个字符，底部文字可留空。浏览器在本地生成 1440 × 1080 的 PNG，图片和文字不会上传或持久保存。
 - 在 `/projects/palette` 点击色块复制配色。两个工具均可通过 `?entry=evening-tide` 指定默认插画。色值在插画数据中手工维护，更换图片时记得同步更新。
 
 ## 写第一篇文章

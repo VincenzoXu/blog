@@ -272,7 +272,7 @@ test("移动端生活分类、随笔详情与主题持久化", async ({ page }) 
   await page.reload();
   await expect(page.locator("html")).toHaveClass(/dark/);
   await expect(page.getByRole("heading", { name: "生活随笔" })).toBeVisible();
-  await expect(page.getByText("山海明信片")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /明信片/ })).toHaveCount(0);
   const filter = page.getByRole("navigation", { name: "按分类筛选" }).getByRole("link").nth(1);
   const category = await filter.innerText();
   await filter.click();

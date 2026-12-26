@@ -7,32 +7,55 @@ import type { Moment } from "@/content/illustrations";
 import { publicPath } from "@/lib/site";
 import { Input } from "./ui/input";
 
+const defaultFooter = "From the mountains & the sea";
+const frameWidth = 1352;
+const frameHeight = 680;
+
+function drawPhoto(
+  ctx: CanvasRenderingContext2D,
+  image: HTMLImageElement,
+  position: number,
+  fit: boolean,
+) {
+  const { naturalWidth, naturalHeight } = image;
+  const scale = (fit ? Math.min : Math.max)(frameWidth / naturalWidth, frameHeight / naturalHeight);
+  const width = naturalWidth * scale;
+  const height = naturalHeight * scale;
+  const offset = fit ? 0.5 : position / 100;
+  ctx.save();
+  ctx.translate(44, 44);
+  ctx.beginPath();
+  ctx.rect(0, 0, frameWidth, frameHeight);
+  ctx.clip();
+  if (fit) {
+    ctx.fillStyle = "#253746";
+    ctx.fillRect(0, 0, frameWidth, frameHeight);
+  }
+  ctx.drawImage(
+    image,
+    (frameWidth - width) * offset,
+    (frameHeight - height) * offset,
+    width,
+    height,
+  );
+  ctx.restore();
+}
+
 function drawCard(
   canvas: HTMLCanvasElement,
   image: HTMLImageElement,
   message: string,
+  footer: string,
   signature: string,
+  position: number,
+  fit: boolean,
 ) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return false;
   ctx.fillStyle = "#fffcf4";
   ctx.fillRect(0, 0, 1440, 1080);
 
-  // Crop to the picture frame without stretching the original artwork.
-  const scale = Math.max(1352 / image.naturalWidth, 680 / image.naturalHeight);
-  const width = 1352 / scale;
-  const height = 680 / scale;
-  ctx.drawImage(
-    image,
-    (image.naturalWidth - width) / 2,
-    (image.naturalHeight - height) / 2,
-    width,
-    height,
-    44,
-    44,
-    1352,
-    680,
-  );
+  drawPhoto(ctx, image, position, fit);
   ctx.save();
   ctx.translate(1250, 181);
   ctx.rotate(0.18);
@@ -83,29 +106,45 @@ function drawCard(
   ctx.moveTo(72, 951);
   ctx.lineTo(1368, 951);
   ctx.stroke();
-  ctx.fillStyle = "#9a6045";
-  ctx.font = "italic 33px Georgia, serif";
-  ctx.fillText("From the mountains & the sea", 72, 1020);
   ctx.textAlign = "right";
   ctx.font = '36px Georgia,"Songti SC","SimSun",serif';
   ctx.fillStyle = "#203440";
-  ctx.fillText(signature.trim(), 1368, 1020, 780);
+  const signatureWidth = Math.min(648, ctx.measureText(signature.trim()).width);
+  ctx.fillText(signature.trim(), 1368, 1020, 648);
   ctx.textAlign = "left";
+  ctx.fillStyle = "#9a6045";
+  ctx.font = 'italic 33px Georgia,"Songti SC","SimSun",serif';
+  ctx.fillText(footer.trim(), 72, 1020, signatureWidth ? 1256 - signatureWidth : 1296);
   return true;
 }
 
-export function Postcard({ entry }: { entry: Moment }) {
+export function Postcard({ entry, photo }: { entry: Moment; photo: HTMLImageElement | null }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [custom, setCustom] = useState<string | null>(null);
-  const message = custom ?? entry.text.slice(0, 52);
+  const message = custom ?? (photo ? "" : entry.text.slice(0, 52));
+  const [footer, setFooter] = useState(defaultFooter);
+  const [crop, setCrop] = useState({ src: "", position: 50, fit: false });
+  const { position, fit } =
+    photo && crop.src === photo.src
+      ? crop
+      : { position: 50, fit: !!photo && photo.naturalHeight > photo.naturalWidth };
+  const title = photo ? "自定义" : entry.title;
   const [signature, setSignature] = useState("");
   const [loaded, setLoaded] = useState<{ image: HTMLImageElement; src: string } | null>(null);
   const [failure, setFailure] = useState("");
   const [png, setPng] = useState<{ url: string; key: string } | null>(null);
-  const key = JSON.stringify([entry.image, message, signature]);
+  const key = JSON.stringify([
+    photo?.src ?? entry.image,
+    message,
+    footer,
+    signature,
+    position,
+    fit,
+  ]);
   const ready = png?.key === key;
 
   useEffect(() => {
+    if (photo) return;
     const image = new window.Image();
     image.onload = () => {
       setFailure("");
@@ -117,12 +156,13 @@ export function Postcard({ entry }: { entry: Moment }) {
       image.onload = null;
       image.onerror = null;
     };
-  }, [entry.image]);
+  }, [entry.image, photo]);
 
   useEffect(() => {
-    if (!canvas.current || loaded?.src !== entry.image) return;
+    const image = photo ?? (loaded?.src === entry.image ? loaded.image : null);
+    if (!canvas.current || !image) return;
     const surface = canvas.current;
-    const drawn = drawCard(surface, loaded.image, message, signature);
+    const drawn = drawCard(surface, image, message, footer, signature, position, fit);
     let cancelled = false;
     const timer = window.setTimeout(() => {
       if (!drawn) {
@@ -132,7 +172,7 @@ export function Postcard({ entry }: { entry: Moment }) {
       surface.toBlob((blob) => {
         if (cancelled) return;
         if (!blob) {
-          setFailure("图片生成失败，请重新选择插画。");
+          setFailure("图片生成失败，请重新选择图片。");
           return;
         }
         setFailure("");
@@ -143,7 +183,7 @@ export function Postcard({ entry }: { entry: Moment }) {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [loaded, entry.image, key, message, signature]);
+  }, [loaded, entry.image, photo, key, message, footer, signature, position, fit]);
 
   useEffect(
     () => () => {
@@ -154,22 +194,55 @@ export function Postcard({ entry }: { entry: Moment }) {
 
   return (
     <div className="postcard-workspace">
-      <div className="card-desk">
-        <canvas
-          ref={canvas}
-          width={1440}
-          height={1080}
-          aria-hidden={ready}
-          aria-label={`${entry.title}明信片预览：${message} ${signature}`}
-        />
-        {ready && (
-          <Image
-            unoptimized
-            src={png.url}
-            alt={`${entry.title}明信片：${message} ${signature}`}
+      <div className="min-w-0">
+        <div className="card-desk">
+          <canvas
+            ref={canvas}
             width={1440}
             height={1080}
+            aria-hidden={ready}
+            aria-label={`${title}明信片预览：${message} ${footer} ${signature}`}
           />
+          {ready && (
+            <Image
+              unoptimized
+              src={png.url}
+              alt={`${title}明信片：${message} ${footer} ${signature}`}
+              width={1440}
+              height={1080}
+            />
+          )}
+        </div>
+        {photo && (
+          <div className="photo-framing">
+            <div role="group" aria-label="图片显示方式">
+              {["填满画框", "显示全图"].map((label, index) => (
+                <button
+                  key={label}
+                  aria-pressed={fit === (index === 1)}
+                  onClick={() => setCrop({ src: photo.src, position, fit: index === 1 })}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            {!fit && (
+              <label>
+                {photo.naturalWidth / photo.naturalHeight > frameWidth / frameHeight
+                  ? "左右取景"
+                  : "上下取景"}
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={position}
+                  onChange={(event) =>
+                    setCrop({ src: photo.src, position: event.target.valueAsNumber, fit: false })
+                  }
+                />
+              </label>
+            )}
+          </div>
         )}
       </div>
       <div className="card-form">
@@ -179,16 +252,33 @@ export function Postcard({ entry }: { entry: Moment }) {
         <textarea
           rows={3}
           id="greeting"
+          placeholder="写下想寄给朋友的话"
           value={message}
           maxLength={52}
           onChange={(e) => setCustom(e.target.value.replace(/[\r\n]+/g, " "))}
         />
         <button
-          className="mb-6 block text-sm text-muted hover:text-accent"
+          className="mb-4 block text-sm text-muted hover:text-accent"
           onClick={() => setCustom(null)}
         >
-          恢复默认寄语
+          {photo ? "清空寄语" : "恢复默认寄语"}
         </button>
+        <div className="flex items-center justify-between">
+          <label htmlFor="postcard-footer">底部文字</label>
+          <button
+            className="text-sm text-muted hover:text-accent"
+            onClick={() => setFooter(defaultFooter)}
+          >
+            恢复默认
+          </button>
+        </div>
+        <Input
+          id="postcard-footer"
+          value={footer}
+          placeholder="选填，留空则不显示"
+          maxLength={36}
+          onChange={(event) => setFooter(event.target.value)}
+        />
         <label htmlFor="signature">署名</label>
         <Input
           id="signature"
@@ -201,7 +291,7 @@ export function Postcard({ entry }: { entry: Moment }) {
           className="download-card"
           aria-disabled={!ready}
           href={ready ? png.url : undefined}
-          download={`postcard-${entry.id}.png`}
+          download={`postcard-${photo ? "custom" : entry.id}.png`}
         >
           <Download size={17} /> 保存为 PNG
         </a>

@@ -210,7 +210,7 @@ export function InteractionMotion() {
           });
         }
         if (link.matches(".project-link")) {
-          const print = link.querySelector(".mini-postcard, .mini-palette");
+          const print = link.querySelector(".mini-postcard, .mini-palette, .mini-terminal");
           move(print, over, {
             rotation: over ? 0 : print?.matches(".mini-postcard") ? -7 : 5,
             scale: over ? 1.06 : 1,

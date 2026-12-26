@@ -1,0 +1,54 @@
+import { test, expect } from "@playwright/test";
+
+test("从项目进入调试工具箱，双向换算并切换时区", async ({ page }) => {
+  await page.goto("projects/");
+  await page.getByRole("link", { name: /调试工具箱/ }).click();
+  const zone = page.getByRole("combobox", { name: "时区" });
+  const stamp = page.getByLabel("Unix 时间戳");
+  const local = page.getByLabel("当地时间", { exact: true });
+  await expect(zone).toHaveValue("Asia/Shanghai");
+  await expect(stamp).toHaveValue(/^\d{13}$/);
+  await stamp.fill("0");
+  await expect(local).toHaveValue("1970-01-01 08:00:00.000");
+  await local.fill("2024-01-01 08:00:00.123");
+  await expect(stamp).toHaveValue("1704067200123");
+  await zone.selectOption("UTC");
+  await expect(local).toHaveValue("2024-01-01 00:00:00.123");
+  await page.getByLabel("时间戳单位").selectOption("s");
+  await expect(stamp).toHaveValue("1704067200.123");
+  await zone.selectOption("America/New_York");
+  await local.fill("2024-11-03 01:30");
+  await page.getByRole("button", { name: "切换到第二次" }).click();
+  await expect(stamp).toHaveValue("1730615400");
+  await local.fill("2024-03-10 02:30");
+  await expect(stamp).toHaveValue("");
+  await expect(page.getByText(/跳时/)).toBeVisible();
+});
+
+test("手机端文本工具支持交换、复制和切换后保留输入", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("projects/devtools/");
+  await expect(page.getByLabel("Unix 时间戳")).toHaveValue(/^\d{13}$/);
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  const input = page.getByRole("textbox", { name: "输入", exact: true });
+  const result = page.getByRole("textbox", { name: "结果", exact: true });
+  await button("Base64").click();
+  await input.fill("你好");
+  await expect(result).toHaveValue("5L2g5aW9");
+  await button("复制结果").click();
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("5L2g5aW9");
+  await button("交换输入与结果").click();
+  await expect(result).toHaveValue("你好");
+  await button("JSON").click();
+  await input.fill('{"id":9007199254740993}');
+  await expect(result).toHaveValue('{\n  "id": 9007199254740993\n}');
+  await button("URL").click();
+  await input.fill("a+b");
+  await expect(result).toHaveValue("a%2Bb");
+  await button("Base64").click();
+  await expect(input).toHaveValue("5L2g5aW9");
+  await button("清空").click();
+  await expect(result).toHaveValue("");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+});

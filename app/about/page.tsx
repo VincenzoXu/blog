@@ -16,7 +16,7 @@ export default async function About() {
         </p>
         <p>
           玩过的游戏、看过的电影和常听的专辑，都写在<Link href="/life">生活随笔</Link>
-          里。想挑一幅风景寄给朋友，可以去试试<Link href="/projects/postcard">山海明信片</Link>。
+          里。想把自己的照片寄给朋友，可以做一张<Link href="/projects/postcard">明信片</Link>。
         </p>
         {life.length > 0 && (
           <>

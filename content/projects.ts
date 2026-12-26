@@ -8,8 +8,15 @@ export type Project = {
 
 export const projects: Project[] = [
   {
-    title: "山海明信片",
-    description: "挑一幅风景，写下此刻想说的话，做一张可以寄给朋友的明信片。",
+    title: "调试工具箱",
+    description: "换算不同时区的时间戳，处理 Base64、JSON 和 URL 参数。",
+    href: "/projects/devtools",
+    image: "/images/night.webp",
+    stack: ["TypeScript", "Intl", "Web APIs"],
+  },
+  {
+    title: "明信片",
+    description: "导入一张照片，或挑一幅插画，写几句话寄给朋友。",
     href: "/projects/postcard",
     image: "/images/beacon.webp",
     stack: ["Canvas", "TypeScript"],
