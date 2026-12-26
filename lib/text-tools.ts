@@ -69,3 +69,38 @@ export function convertText(tool: TextTool, value: string, reverse: boolean) {
     throw new Error("URL 参数无效，请检查百分号转义和 UTF-8 编码。");
   }
 }
+
+export function parseJWT(raw: string) {
+  const parts = raw
+    .trim()
+    .replace(/^Bearer\s+/i, "")
+    .split(".");
+  if (parts.length !== 3 || !parts[0] || !parts[1] || parts.some((p) => !/^[\w-]*$/.test(p))) {
+    throw new Error("请输入由三段 Base64URL 组成的 JWT，可包含 Bearer 前缀。");
+  }
+  function read(part: string, label: string) {
+    try {
+      const source = decodeBase64(part);
+      const value = JSON.parse(source);
+      if (!value || Array.isArray(value) || typeof value !== "object") throw new Error();
+      return { formatted: formatJSON(source, false), value: value as Record<string, unknown> };
+    } catch {
+      throw new Error(label + " 无法解析为 JSON 对象。");
+    }
+  }
+  const header = read(parts[0], "Header");
+  const payload = read(parts[1], "Payload");
+  const times = (["iat", "nbf", "exp"] as const).flatMap((key) => {
+    const stamp = payload.value[key];
+    if (stamp === undefined) return [];
+    const date = typeof stamp === "number" ? new Date(stamp * 1000) : null;
+    return [
+      {
+        key,
+        ms: date?.getTime(),
+        iso: date && Number.isFinite(date.getTime()) ? date.toISOString() : "时间值无效",
+      },
+    ];
+  });
+  return { header: header.formatted, payload: payload.formatted, times };
+}

@@ -80,20 +80,6 @@
 .mini-palette i {
   flex: 1;
 }
-.import-photo {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--accent);
-  font-weight: 600;
-  font-size: 14px;
-  border-radius: 8px;
-  border: 1px solid var(--accent);
-  padding: 10px 15px;
-}
-.import-photo:hover {
-  background: color-mix(in srgb, var(--spot) 10%, transparent);
-}
 .studio-picker {
   display: flex;
   flex-wrap: wrap;
@@ -179,8 +165,7 @@
   width: 100%;
 }
 .photo-framing,
-.photo-framing label,
-.photo-framing > div {
+.photo-position {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -192,31 +177,10 @@
   color: var(--secondary);
   font-size: 14px;
 }
-.photo-framing > div {
-  background: color-mix(in srgb, var(--spot) 8%, var(--paper));
-  border-radius: 8px;
-  padding: 3px;
-  gap: 2px;
-}
-.photo-framing button {
-  padding: 7px 12px;
-  border-radius: 6px;
-}
-.photo-framing button[aria-pressed="true"] {
-  background: var(--accent);
-  color: var(--paper);
-}
-.photo-framing label {
+.photo-position {
   flex: 1;
   max-width: 270px;
   min-width: 185px;
-}
-.photo-framing input {
-  min-width: 0;
-  flex: 1;
-  height: 32px;
-  accent-color: var(--accent);
-  cursor: pointer;
 }
 .card-form label {
   font-size: 15px;

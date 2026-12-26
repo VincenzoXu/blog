@@ -6,23 +6,47 @@ test("从项目进入调试工具箱，双向换算并切换时区", async ({ pa
   const zone = page.getByRole("combobox", { name: "时区" });
   const stamp = page.getByLabel("Unix 时间戳");
   const local = page.getByLabel("当地时间", { exact: true });
-  await expect(zone).toHaveValue("Asia/Shanghai");
+  await expect(zone).toHaveText("中国 · 上海");
   await expect(stamp).toHaveValue(/^\d{13}$/);
   await stamp.fill("0");
   await expect(local).toHaveValue("1970-01-01 08:00:00.000");
   await local.fill("2024-01-01 08:00:00.123");
   await expect(stamp).toHaveValue("1704067200123");
-  await zone.selectOption("UTC");
+  await zone.click();
+  await page.getByRole("option", { name: "协调世界时 · UTC" }).click();
   await expect(local).toHaveValue("2024-01-01 00:00:00.123");
-  await page.getByLabel("时间戳单位").selectOption("s");
+  await page.getByRole("combobox", { name: "时间戳单位" }).click();
+  await page.getByRole("option", { name: "秒 (s)", exact: true }).click();
   await expect(stamp).toHaveValue("1704067200.123");
-  await zone.selectOption("America/New_York");
+  await zone.click();
+  await page.getByRole("option", { name: "美国 · 纽约" }).click();
   await local.fill("2024-11-03 01:30");
   await page.getByRole("button", { name: "切换到第二次" }).click();
   await expect(stamp).toHaveValue("1730615400");
   await local.fill("2024-03-10 02:30");
   await expect(stamp).toHaveValue("");
   await expect(page.getByText(/跳时/)).toBeVisible();
+});
+
+test("深色模式下通过键盘选择时区，取消时返回触发器", async ({ page }) => {
+  await page.setViewportSize({ width: 712, height: 901 });
+  await page.goto("projects/devtools/");
+  const stamp = page.getByLabel("Unix 时间戳");
+  await expect(stamp).toHaveValue(/^\d{13}$/);
+  await page.getByRole("button", { name: "切换深浅主题" }).click();
+  await stamp.fill("1719792000");
+  const zone = page.getByRole("combobox", { name: "时区" });
+  await zone.press("Enter");
+  await expect(page.getByRole("option", { name: "爱尔兰 · 都柏林" })).toContainText("UTC+01:00");
+  await page.keyboard.press("Escape");
+  await expect(zone).toBeFocused();
+  await expect(zone).toHaveText("中国 · 上海");
+  await zone.press("Enter");
+  await expect(page.getByRole("listbox")).toBeVisible();
+  await page.keyboard.press("End");
+  await page.keyboard.press("Enter");
+  await expect(zone).toHaveText("澳大利亚 · 悉尼");
+  await expect(stamp).toHaveValue("1719792000");
 });
 
 test("手机端文本工具支持交换、复制和切换后保留输入", async ({ page, context }) => {

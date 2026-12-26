@@ -5,7 +5,8 @@ import "./tools.css";
 
 export const metadata = {
   title: "调试工具箱",
-  description: "在浏览器中换算不同时区的时间戳，编解码 Base64 和 URL 参数，格式化或压缩 JSON。",
+  description:
+    "本地调试工具箱，支持时间戳、Base64、URL、JSON 与文本对比、正则测试、JWT 解析、UUID 生成、颜色转换、图片压缩、HTTP 状态码查询和 TypeScript 类型生成。",
   alternates: { canonical: "/projects/devtools" },
 };
 

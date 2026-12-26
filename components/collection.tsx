@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import Link from "next/link";
 import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -154,14 +155,14 @@ function Shelf({ current, interests }: { current: Interest; interests: Interest[
           </div>
         )}
         {left && (
-          <button
+          <Button
             className="side-print left-print"
             data-cover={left.id}
             aria-label={`查看${left.label}`}
             onClick={() => select(-1)}
           >
             <Cover item={left} />
-          </button>
+          </Button>
         )}
         <Link
           className="main-print"
@@ -172,21 +173,21 @@ function Shelf({ current, interests }: { current: Interest; interests: Interest[
           <Cover item={current} />
         </Link>
         {right && (
-          <button
+          <Button
             className="side-print right-print"
             data-cover={right.id}
             aria-label={`查看${right.label}`}
             onClick={() => select(1)}
           >
             <Cover item={right} />
-          </button>
+          </Button>
         )}
       </div>
       <figcaption>
         {interests.length > 1 && (
-          <button aria-label="上一件收藏" onClick={() => select(-1)}>
+          <Button aria-label="上一件收藏" onClick={() => select(-1)}>
             <ArrowLeft size={18} />
-          </button>
+          </Button>
         )}
         <span aria-live="polite" aria-atomic="true">
           <span key={current.id} ref={enterCaption}>
@@ -197,9 +198,9 @@ function Shelf({ current, interests }: { current: Interest; interests: Interest[
           </span>
         </span>
         {interests.length > 1 && (
-          <button aria-label="下一件收藏" onClick={() => select(1)}>
+          <Button aria-label="下一件收藏" onClick={() => select(1)}>
             <ArrowRight size={18} />
-          </button>
+          </Button>
         )}
       </figcaption>
     </figure>

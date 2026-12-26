@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+import { Kbd } from "@/components/ui/kbd";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
@@ -118,7 +120,7 @@ export function Header() {
             })}
           </nav>
           <div className="flex items-center gap-1 sm:gap-3">
-            <button
+            <Button
               ref={trigger}
               className="search-trigger"
               aria-label="搜索文章"
@@ -129,12 +131,12 @@ export function Header() {
             >
               <Search size={18} aria-hidden />
               <span>搜索文章</span>
-              <kbd aria-hidden>/</kbd>
-            </button>
-            <button className="icon-button" aria-label="切换深浅主题" onClick={toggleTheme}>
+              <Kbd aria-hidden>/</Kbd>
+            </Button>
+            <Button className="icon-button" aria-label="切换深浅主题" onClick={toggleTheme}>
               <Moon size={20} className="dark:hidden" />
               <Sun size={20} className="hidden dark:block" />
-            </button>
+            </Button>
           </div>
         </div>
       </div>

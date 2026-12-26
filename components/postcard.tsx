@@ -1,5 +1,9 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { ToggleGroup } from "@/components/ui/toggle-group";
+import { Slider } from "@/components/ui/slider";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Download } from "lucide-react";
@@ -128,6 +132,10 @@ export function Postcard({ entry, photo }: { entry: Moment; photo: HTMLImageElem
     photo && crop.src === photo.src
       ? crop
       : { position: 50, fit: !!photo && photo.naturalHeight > photo.naturalWidth };
+  const direction =
+    photo && photo.naturalWidth / photo.naturalHeight > frameWidth / frameHeight
+      ? "左右取景"
+      : "上下取景";
   const title = photo ? "自定义" : entry.title;
   const [signature, setSignature] = useState("");
   const [loaded, setLoaded] = useState<{ image: HTMLImageElement; src: string } | null>(null);
@@ -215,32 +223,23 @@ export function Postcard({ entry, photo }: { entry: Moment; photo: HTMLImageElem
         </div>
         {photo && (
           <div className="photo-framing">
-            <div role="group" aria-label="图片显示方式">
-              {["填满画框", "显示全图"].map((label, index) => (
-                <button
-                  key={label}
-                  aria-pressed={fit === (index === 1)}
-                  onClick={() => setCrop({ src: photo.src, position, fit: index === 1 })}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
+            <ToggleGroup
+              label="图片显示方式"
+              options={["填满画框", "显示全图"]}
+              value={fit ? "显示全图" : "填满画框"}
+              onValueChange={(mode) =>
+                setCrop({ src: photo.src, position, fit: mode === "显示全图" })
+              }
+            />
             {!fit && (
-              <label>
-                {photo.naturalWidth / photo.naturalHeight > frameWidth / frameHeight
-                  ? "左右取景"
-                  : "上下取景"}
-                <input
-                  type="range"
-                  min={0}
-                  max={100}
+              <div className="photo-position">
+                {direction}
+                <Slider
+                  label={direction}
                   value={position}
-                  onChange={(event) =>
-                    setCrop({ src: photo.src, position: event.target.valueAsNumber, fit: false })
-                  }
+                  onValueChange={(next) => setCrop({ src: photo.src, position: next, fit: false })}
                 />
-              </label>
+              </div>
             )}
           </div>
         )}
@@ -249,7 +248,7 @@ export function Postcard({ entry, photo }: { entry: Moment; photo: HTMLImageElem
         <label htmlFor="greeting" className="flex items-center justify-between">
           写一句话 <span className="text-xs text-muted">{message.length} / 52</span>
         </label>
-        <textarea
+        <Textarea
           rows={3}
           id="greeting"
           placeholder="写下想寄给朋友的话"
@@ -257,20 +256,14 @@ export function Postcard({ entry, photo }: { entry: Moment; photo: HTMLImageElem
           maxLength={52}
           onChange={(e) => setCustom(e.target.value.replace(/[\r\n]+/g, " "))}
         />
-        <button
-          className="mb-4 block text-sm text-muted hover:text-accent"
-          onClick={() => setCustom(null)}
-        >
+        <Button variant="link" className="mb-4 block" onClick={() => setCustom(null)}>
           {photo ? "清空寄语" : "恢复默认寄语"}
-        </button>
+        </Button>
         <div className="flex items-center justify-between">
           <label htmlFor="postcard-footer">底部文字</label>
-          <button
-            className="text-sm text-muted hover:text-accent"
-            onClick={() => setFooter(defaultFooter)}
-          >
+          <Button variant="link" onClick={() => setFooter(defaultFooter)}>
             恢复默认
-          </button>
+          </Button>
         </div>
         <Input
           id="postcard-footer"

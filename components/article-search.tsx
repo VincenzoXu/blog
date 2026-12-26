@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+import { Kbd } from "@/components/ui/kbd";
 import Link from "next/link";
 import { useId, useMemo, useState, type KeyboardEvent, type RefObject } from "react";
 import { ArrowUpRight, SearchX, X } from "lucide-react";
@@ -83,16 +85,16 @@ export default function ArticleSearch({
             }}
           />
           <DialogClose className="search-close" aria-label="关闭搜索">
-            <kbd className="hidden sm:block">Esc</kbd>
+            <Kbd className="hidden sm:block">Esc</Kbd>
             <X size={19} className="sm:hidden" aria-hidden />
           </DialogClose>
         </div>
         {failed ? (
           <p role="alert" className="py-10 text-center text-sm text-muted">
             搜索索引加载失败，
-            <button onClick={onRetry} className="text-ink underline underline-offset-4">
+            <Button onClick={onRetry} className="text-ink underline underline-offset-4">
               重新加载
-            </button>
+            </Button>
           </p>
         ) : !index ? (
           <p role="status" className="py-10 text-center text-sm text-muted">

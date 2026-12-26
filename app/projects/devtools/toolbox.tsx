@@ -1,58 +1,47 @@
 "use client";
 
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuGroup,
+  DropdownMenuLabel,
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { SelectField } from "@/components/ui/select";
+import { ToggleGroup } from "@/components/ui/toggle-group";
 import { useEffect, useState } from "react";
 import {
   ArrowLeftRight,
   Binary,
   Braces,
-  Check,
   Clock3,
-  Copy,
   Link2,
   RefreshCw,
   X,
+  ChevronDown,
+  FileDiff,
+  GitCompare,
+  Regex,
+  KeyRound,
+  Fingerprint,
+  Palette,
+  ImageDown,
+  Globe,
+  FileType2,
 } from "lucide-react";
+import { CopyButton } from "./shared";
+import { DiffPanel } from "./diff-panel";
+import { RegexPanel } from "./regex-panel";
+import { TypePanel, JwtPanel, UuidPanel, HttpPanel } from "./data-panels";
+import { ColorPanel, ImagePanel } from "./media-panels";
 import { enterPanel } from "@/components/motion";
 import { Input } from "@/components/ui/input";
 import { readTimestamp, readLocalTime, showTime, type TimeUnit } from "@/lib/timestamp";
 import { convertText, type TextTool } from "@/lib/text-tools";
-
-const tools = [
-  { id: "time", label: "时间戳", icon: Clock3 },
-  { id: "base64", label: "Base64", icon: Binary },
-  { id: "json", label: "JSON", icon: Braces },
-  { id: "url", label: "URL", icon: Link2 },
-] as const;
-
-function CopyButton({ value, label }: { value: string; label: string }) {
-  const [status, setStatus] = useState("");
-  useEffect(() => {
-    if (!status) return;
-    const timer = setTimeout(() => setStatus(""), 2200);
-    return () => clearTimeout(timer);
-  }, [status]);
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(value);
-      setStatus("已复制");
-    } catch {
-      setStatus("复制失败，请手动复制");
-    }
-  }
-  return (
-    <button
-      type="button"
-      className="tool-copy"
-      aria-label={"复制" + label}
-      title={"复制" + label}
-      disabled={!value}
-      onClick={copy}
-    >
-      {status === "已复制" ? <Check size={16} /> : <Copy size={16} />}
-      <span role="status">{status}</span>
-    </button>
-  );
-}
 
 const zones = [
   ["Asia/Shanghai", "中国 · 上海"],
@@ -92,6 +81,14 @@ function resolveTime(input: TimeInput, zone: string, unit: TimeUnit) {
   }
 }
 
+function ZoneOffset({ ms, zone }: { ms: number; zone: string }) {
+  try {
+    return showTime(ms, zone).offset;
+  } catch {
+    return null;
+  }
+}
+
 function TimePanel() {
   const [zone, setZone] = useState("Asia/Shanghai");
   const [unit, setUnit] = useState<TimeUnit>("auto");
@@ -116,45 +113,46 @@ function TimePanel() {
   return (
     <>
       <div className="tool-bar">
-        <select
-          className="tool-zone"
-          aria-label="时区"
+        <SelectField
+          label="时区"
+          icon={<Globe size={16} className="text-accent" aria-hidden />}
           value={zone}
-          onChange={(event) => {
+          onValueChange={(next) => {
             if (time && input.source === "date") setDraft({ source: "instant", ms: time.ms });
-            setZone(event.target.value);
+            setZone(next);
           }}
-        >
-          {zones.map(([id, label]) => (
-            <option key={id} value={id}>
-              {label}
-            </option>
-          ))}
-        </select>
+          items={zones.map(([value, label]) => ({
+            value,
+            label,
+            detail: time && <ZoneOffset ms={time.ms} zone={value} />,
+          }))}
+        />
         <div className="tool-actions">
-          <button onClick={() => setDraft({ source: "instant", ms: Date.now() })}>
+          <Button onClick={() => setDraft({ source: "instant", ms: Date.now() })}>
             <RefreshCw size={15} />
             当前时间
-          </button>
-          <button onClick={() => setDraft({ source: "stamp", value: "" })}>
+          </Button>
+          <Button onClick={() => setDraft({ source: "stamp", value: "" })}>
             <X size={16} />
             清空
-          </button>
+          </Button>
         </div>
       </div>
       <div className="tool-pair">
         <div>
           <div className="tool-label">
             <label htmlFor="stamp">Unix 时间戳</label>
-            <select
-              aria-label="时间戳单位"
+            <SelectField<TimeUnit>
+              label="时间戳单位"
+              compact
               value={unit}
-              onChange={(event) => setUnit(event.target.value as TimeUnit)}
-            >
-              <option value="auto">自动识别</option>
-              <option value="s">秒 (s)</option>
-              <option value="ms">毫秒 (ms)</option>
-            </select>
+              onValueChange={setUnit}
+              items={[
+                { value: "auto", label: "自动识别" },
+                { value: "s", label: "秒 (s)" },
+                { value: "ms", label: "毫秒 (ms)" },
+              ]}
+            />
           </div>
           <div className="tool-field">
             <Input
@@ -193,12 +191,12 @@ function TimePanel() {
         ) : time?.repeated && input.source === "date" ? (
           <>
             该时间出现两次，当前为第{input.later ? "二" : "一"}次。
-            <button
+            <Button
               className="text-accent underline"
               onClick={() => setDraft({ ...input, later: !input.later })}
             >
               切换到第{input.later ? "一" : "二"}次
-            </button>
+            </Button>
           </>
         ) : unit === "auto" ? (
           "两侧均可编辑。自动识别时，整数部分不超过 10 位按秒计算，其余按毫秒计算。"
@@ -241,29 +239,24 @@ function TextPanel({ tool }: { tool: TextTool }) {
   return (
     <>
       <div className="tool-bar">
-        <div className="tool-modes" role="group" aria-label="转换方式">
-          {modes.map((label, index) => (
-            <button
-              key={label}
-              aria-pressed={reverse === !!index}
-              onClick={() => setReverse(!!index)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <ToggleGroup
+          label="转换方式"
+          options={modes}
+          value={modes[Number(reverse)]}
+          onValueChange={(next) => setReverse(next === modes[1])}
+        />
         <div className="tool-actions">
-          <button
+          <Button
             onClick={() =>
               setValue(reverse ? convertText(tool, examples[tool], false) : examples[tool])
             }
           >
             填入示例
-          </button>
-          <button onClick={() => setValue("")}>
+          </Button>
+          <Button onClick={() => setValue("")}>
             <X size={16} />
             清空
-          </button>
+          </Button>
         </div>
       </div>
       <div className="tool-pair">
@@ -271,7 +264,7 @@ function TextPanel({ tool }: { tool: TextTool }) {
           <div className="tool-label">
             <label htmlFor={tool + "-input"}>输入</label>
           </div>
-          <textarea
+          <Textarea
             id={tool + "-input"}
             value={value}
             placeholder={"粘贴要" + modes[Number(reverse)] + "的内容"}
@@ -281,7 +274,7 @@ function TextPanel({ tool }: { tool: TextTool }) {
             onChange={(event) => setValue(event.target.value)}
           />
         </div>
-        <button
+        <Button
           className="tool-swap"
           aria-label="交换输入与结果"
           title="交换输入与结果"
@@ -292,13 +285,13 @@ function TextPanel({ tool }: { tool: TextTool }) {
           }}
         >
           <ArrowLeftRight size={18} />
-        </button>
+        </Button>
         <div>
           <div className="tool-label">
             <label htmlFor={tool + "-output"}>结果</label>
             <CopyButton value={result} label="结果" />
           </div>
-          <textarea
+          <Textarea
             id={tool + "-output"}
             readOnly
             value={result}
@@ -322,29 +315,136 @@ function TextPanel({ tool }: { tool: TextTool }) {
   );
 }
 
+const groups = [
+  {
+    title: "常用转换",
+    items: [
+      { id: "time", label: "时间戳", icon: Clock3, panel: <TimePanel /> },
+      { id: "base64", label: "Base64", icon: Binary, panel: <TextPanel tool="base64" /> },
+      { id: "json", label: "JSON", icon: Braces, panel: <TextPanel tool="json" /> },
+      { id: "url", label: "URL", icon: Link2, panel: <TextPanel tool="url" /> },
+    ],
+  },
+  {
+    title: "数据与文本",
+    items: [
+      { id: "json-diff", label: "JSON Diff", icon: GitCompare, panel: <DiffPanel json /> },
+      { id: "text-diff", label: "文本 Diff", icon: FileDiff, panel: <DiffPanel /> },
+      { id: "json-ts", label: "JSON 转 TypeScript", icon: FileType2, panel: <TypePanel /> },
+      { id: "regex", label: "正则表达式", icon: Regex, panel: <RegexPanel /> },
+    ],
+  },
+  {
+    title: "网络与标识",
+    items: [
+      { id: "jwt", label: "JWT 解析", icon: KeyRound, panel: <JwtPanel /> },
+      { id: "uuid", label: "UUID", icon: Fingerprint, panel: <UuidPanel /> },
+      { id: "http", label: "HTTP 状态码", icon: Globe, panel: <HttpPanel /> },
+    ],
+  },
+  {
+    title: "设计与图片",
+    items: [
+      { id: "color", label: "颜色转换", icon: Palette, panel: <ColorPanel /> },
+      { id: "image", label: "图片压缩", icon: ImageDown, panel: <ImagePanel /> },
+    ],
+  },
+];
+const tools = groups.flatMap((group) => group.items);
+
 export function Toolbox() {
-  const [active, setActive] = useState<(typeof tools)[number]["id"]>("time");
+  const [active, setActive] = useState("time");
+  const [opened, setOpened] = useState(["time"]);
+  function show(id: string) {
+    setActive(id);
+    setOpened((previous) => (previous.includes(id) ? previous : [...previous, id]));
+  }
+  function chooseTool(id: string) {
+    show(id);
+    history.replaceState(null, "", "#" + id);
+    requestAnimationFrame(() => {
+      const title = document.querySelector<HTMLElement>(
+        ".tool-layout [role=region]:not([hidden]) .tool-title",
+      );
+      if (title && title.getBoundingClientRect().top < 0) title.scrollIntoView({ block: "start" });
+    });
+  }
+  useEffect(() => {
+    function fromHash() {
+      const id = location.hash.slice(1);
+      show(tools.find((tool) => tool.id === id)?.id ?? "time");
+    }
+    const frame = requestAnimationFrame(fromHash);
+    window.addEventListener("hashchange", fromHash);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", fromHash);
+    };
+  }, []);
   return (
-    <>
-      <div className="tool-tabs" role="group" aria-label="选择工具">
-        {tools.map(({ id, label, icon: Icon }) => (
-          <button key={id} aria-pressed={active === id} onClick={() => setActive(id)}>
-            <Icon size={18} />
-            {label}
-          </button>
+    <div className="tool-layout">
+      <div className="tool-nav" role="group" aria-label="选择工具">
+        {groups.map((group, index) => (
+          <div key={group.title} className="tool-group">
+            <p>{group.title}</p>
+            <div>
+              {group.items.map(({ id, label, icon: Icon }) => (
+                <Button key={id} aria-pressed={active === id} onClick={() => chooseTool(id)}>
+                  <Icon size={17} aria-hidden />
+                  {label}
+                </Button>
+              ))}
+              {index === 0 && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    className="tool-more"
+                    aria-label="更多工具"
+                    data-active={!group.items.some((item) => item.id === active)}
+                  >
+                    更多 <ChevronDown size={14} />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent aria-label="更多工具">
+                    <DropdownMenuRadioGroup value={active} onValueChange={chooseTool}>
+                      {groups.slice(1).map(({ title, items }) => (
+                        <DropdownMenuGroup key={title}>
+                          <DropdownMenuLabel className="block px-3 py-2 text-xs text-muted">
+                            {title}
+                          </DropdownMenuLabel>
+                          {items.map(({ id, label, icon: Icon }) => (
+                            <DropdownMenuRadioItem key={id} value={id} label={label}>
+                              <Icon size={16} />
+                              {label}
+                            </DropdownMenuRadioItem>
+                          ))}
+                        </DropdownMenuGroup>
+                      ))}
+                    </DropdownMenuRadioGroup>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
+            </div>
+          </div>
         ))}
       </div>
-      {tools.map(({ id, label }) => (
-        <div
-          key={id}
-          hidden={active !== id}
-          ref={active === id ? enterPanel : undefined}
-          role="region"
-          aria-label={label}
-        >
-          {id === "time" ? <TimePanel /> : <TextPanel tool={id} />}
-        </div>
-      ))}
-    </>
+      <div className="min-w-0">
+        {tools
+          .filter((tool) => opened.includes(tool.id))
+          .map(({ id, label, panel, icon: Icon }) => (
+            <div
+              key={id}
+              hidden={active !== id}
+              ref={active === id ? enterPanel : undefined}
+              role="region"
+              aria-label={label}
+            >
+              <h2 className="tool-title">
+                <Icon size={21} />
+                {label}
+              </h2>
+              {panel}
+            </div>
+          ))}
+      </div>
+    </div>
   );
 }

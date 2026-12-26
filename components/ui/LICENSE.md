@@ -1,4 +1,4 @@
-The shadcn/ui components in `dialog.tsx` and `input.tsx` are adapted from the
+The shadcn/ui components in this directory are adapted from the
 [base-nova registry](https://ui.shadcn.com/) under the [MIT License](https://github.com/shadcn-ui/ui/blob/main/LICENSE.md).
 
 MIT License

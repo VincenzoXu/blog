@@ -4,6 +4,7 @@
 
 :root {
   --paper: #f7f9fb;
+  --popover: #fff;
   --ink: #172437;
   --secondary: #3c4756;
   --muted: #586678;
@@ -15,6 +16,7 @@
 .dark {
   color-scheme: dark;
   --paper: #111923;
+  --popover: #192433;
   --ink: #e8eef7;
   --secondary: #c1ccdd;
   --muted: #a0b0c4;
@@ -25,6 +27,7 @@
 }
 @theme inline {
   --color-paper: var(--paper);
+  --color-popover: var(--popover);
   --color-ink: var(--ink);
   --color-secondary: var(--secondary);
   --color-muted: var(--muted);
@@ -159,17 +162,6 @@ time,
   font-size: 13px;
   border-radius: 9px;
   gap: 7px;
-}
-.search-trigger kbd,
-.search-close kbd {
-  padding: 1px 6px;
-  font-size: 12px;
-  line-height: 18px;
-  font-family: inherit;
-  border-radius: 5px;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  box-shadow: 0 1px var(--line);
 }
 .search-trigger kbd {
   margin-left: 12px;

@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -31,7 +32,7 @@ function Palette({ entry }: { entry: Moment }) {
       />
       <div className="flex overflow-hidden rounded-b-xl">
         {entry.colors.map((color) => (
-          <button
+          <Button
             key={color}
             aria-label={`复制 ${color}`}
             onClick={() => copy(color)}
@@ -47,7 +48,7 @@ function Palette({ entry }: { entry: Moment }) {
               />
             </span>
             <code>{color}</code>
-          </button>
+          </Button>
         ))}
       </div>
       <p role="status" className="mt-5 text-center text-sm text-secondary select-text">
@@ -131,10 +132,10 @@ function Workspace({ mode, title, initial }: StudioProps & { initial: Moment }) 
                 if (file) void importPhoto(file);
               }}
             />
-            <button className="import-photo" onClick={() => picker.current?.click()}>
+            <Button variant="outline" onClick={() => picker.current?.click()}>
               <ImagePlus size={18} />
               {photo ? "更换图片" : "导入图片"}
-            </button>
+            </Button>
           </>
         )}
       </div>
@@ -149,14 +150,14 @@ function Workspace({ mode, title, initial }: StudioProps & { initial: Moment }) 
         aria-label={isCard ? "选择明信片图片" : "选择插画"}
       >
         {photo && (
-          <button className="my-photo" aria-pressed={!selected} onClick={() => select(null)}>
+          <Button className="my-photo" aria-pressed={!selected} onClick={() => select(null)}>
             <Image unoptimized alt="" width={100} height={64} src={photo.src} />
             <span>我的图片</span>
             {!selected && <Check aria-hidden size={15} />}
-          </button>
+          </Button>
         )}
         {moments.map((entry) => (
-          <button
+          <Button
             key={entry.id}
             aria-pressed={entry.id === selected?.id}
             onClick={() => select(entry)}
@@ -164,7 +165,7 @@ function Workspace({ mode, title, initial }: StudioProps & { initial: Moment }) 
             <Image alt="" width={100} height={64} src={publicPath(entry.image)} />
             <span>{entry.title}</span>
             {entry.id === selected?.id && <Check aria-hidden size={15} />}
-          </button>
+          </Button>
         ))}
       </div>
       {isCard ? (

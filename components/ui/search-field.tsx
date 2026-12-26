@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { useRef, type ComponentProps } from "react";
 import { Search, X } from "lucide-react";
 import { Input } from "./input";
@@ -38,7 +39,7 @@ export function SearchField({
         onChange={(event) => onChange(event.target.value)}
       />
       {value && (
-        <button
+        <Button
           type="button"
           aria-label="清空输入"
           className="search-clear"
@@ -48,7 +49,7 @@ export function SearchField({
           }}
         >
           <X size={14} aria-hidden />
-        </button>
+        </Button>
       )}
     </div>
   );

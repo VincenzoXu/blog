@@ -9,7 +9,7 @@ export type Project = {
 export const projects: Project[] = [
   {
     title: "调试工具箱",
-    description: "换算不同时区的时间戳，处理 Base64、JSON 和 URL 参数。",
+    description: "对比接口数据、测试正则、转换时间戳，随手用上 13 个本地工具。",
     href: "/projects/devtools",
     image: "/images/night.webp",
     stack: ["TypeScript", "Intl", "Web APIs"],

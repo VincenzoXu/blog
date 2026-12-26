@@ -24,7 +24,7 @@ test("导入竖图、编辑底部文字和取景后下载同一张 PNG", async (
   const link = page.getByRole("link", { name: "保存为 PNG" });
   const initial = await preview.getAttribute("src");
   await page.getByRole("button", { name: "填满画框" }).click();
-  await page.getByRole("slider", { name: "上下取景" }).fill("15");
+  await page.getByRole("slider", { name: "上下取景" }).press("Home");
   await expect(preview).toHaveAttribute("src", /^blob:/);
   expect(await preview.getAttribute("src")).not.toBe(initial);
   const footer = page.getByLabel("底部文字");
@@ -47,7 +47,7 @@ test("导入竖图、编辑底部文字和取景后下载同一张 PNG", async (
   );
   await picker.getByRole("button", { name: "我的图片" }).click();
   await expect(footer).toHaveValue("来自都柏林");
-  await expect(page.getByRole("slider")).toHaveValue("15");
+  await expect(page.getByRole("slider")).toHaveValue("0");
   await footer.clear();
   await expect(preview).toHaveAttribute("alt", /^自定义明信片：\s+Siren$/);
   await page.getByRole("button", { name: "恢复默认", exact: true }).click();

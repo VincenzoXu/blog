@@ -48,7 +48,7 @@ pnpm test:e2e
 
 - 在 `lib/site.ts` 修改作者名、站点描述和首页介绍，在 `app/about/page.tsx` 修改关于页。
 - `app/globals.css` 定义配色、排版和收藏展示，`app/showcase.css` 负责项目工具。`app/fonts` 包含本地字体 Bricolage Grotesque 和 Instrument Sans 及其 [OFL 许可](app/fonts/OFL.txt)。
-- `components/ui` 从 shadcn/ui 的 Base UI 版本按需引入 [Dialog](https://ui.shadcn.com/r/styles/base-nova/dialog.json) 和 [Input](https://ui.shadcn.com/r/styles/base-nova/input.json) 源码，保留站点样式和[上游许可](components/ui/LICENSE.md)。全文搜索使用弹窗，搜索和明信片署名共用输入框。组件直接在本地维护，未安装 CLI 或额外样式工具。
+- `components/ui` 按需适配 [shadcn/ui 的 Base UI 版本](https://ui.shadcn.com/docs/components/base/select)，统一维护 Button、Input、Textarea、Select、Checkbox、Slider、Toggle Group、Dropdown Menu、Dialog 和 Kbd。沿用项目的 Tailwind 颜色和 Lucide 图标，保留[上游许可](components/ui/LICENSE.md)。
 - `content/posts/` 和 `content/life/` 下的 `.md` 和 `.mdx` 都会发布，包括日期写在未来的文章。草稿请放在目录外。同名文件会生成相同的网址，请勿同时保留同名的两种格式。
 
 ## 写一篇生活随笔
@@ -85,6 +85,10 @@ cover: /images/interests/cs2.jpg
 
 - 在 `content/projects.ts` 添加作品，填写标题、简介、访问链接、封面和技术栈。首页显示前两个项目，`/projects` 展示完整列表。
 - 在 `/projects/devtools` 双向转换 Unix 时间戳和当地时间。默认时区为中国上海，自动识别时整数部分不超过 10 位按秒处理，较早的毫秒时间戳可手动选择单位。还支持 UTF-8 文本与 Base64 互转、JSON 格式化与压缩、URL 参数值编解码。输入只在当前页面内处理，不上传或持久保存。
+- 工具箱也可以直接打开特定工具，例如 `/projects/devtools#json-diff`。地址只记录工具名。手机上点「更多」展开工具列表。
+  - 数据与文本包括 JSON 字段对比、逐行文本对比、从 JSON 样本推断 TypeScript 类型和 JavaScript 正则测试。正则在 Web Worker 中运行，超过 1 秒会自动停止。
+  - 网络与标识包括 JWT 解码、UUID v4 批量生成和 [HTTP 状态码](https://www.iana.org/assignments/http-status-codes/)速查。JWT 仅展示头部、载荷和时间声明，不验证签名。UUID 需要 HTTPS 或 localhost 环境。
+  - 设计与图片支持 HEX、RGB、HSL 互转和透明度。导入 JPG、PNG、WebP 或 AVIF 后，可在本地等比缩小并导出 WebP、JPEG 或 PNG。
 - [content/illustrations.ts](content/illustrations.ts) 保存明信片和山野色卡使用的插画、默认寄语与配色。每幅插画有独立的 `id`，与生活随笔分开维护。
 - 在 `/projects/postcard` 选择示例插画或导入 JPG、PNG、WebP、AVIF 图片。导入后可调整取景位置或显示全图。寄语、底部文字和署名分别最多 52、36 和 18 个字符，底部文字可留空。浏览器在本地生成 1440 × 1080 的 PNG，图片和文字不会上传或持久保存。
 - 在 `/projects/palette` 点击色块复制配色。两个工具均可通过 `?entry=evening-tide` 指定默认插画。色值在插画数据中手工维护，更换图片时记得同步更新。
