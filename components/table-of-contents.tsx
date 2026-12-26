@@ -9,6 +9,24 @@ import { highlightSection } from "./motion";
 export function TableOfContents({ sections }: { sections: Section[] }) {
   const [active, setActive] = useState<string | undefined>(sections[0]?.id);
   const destination = useRef<string | null>(null);
+  const sidebar = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    // Scroll only the sidebar. scrollIntoView could interrupt native anchor navigation.
+    function revealCurrent() {
+      const panel = sidebar.current;
+      if (!panel?.clientHeight || panel.scrollHeight <= panel.clientHeight) return;
+      const link = panel.querySelector("[aria-current]");
+      if (!link) return;
+      const { top, bottom } = link.getBoundingClientRect();
+      const bounds = panel.getBoundingClientRect();
+      if (top < bounds.top) panel.scrollTop += top - bounds.top;
+      else if (bottom > bounds.bottom) panel.scrollTop += bottom - bounds.bottom;
+    }
+    revealCurrent();
+    window.addEventListener("resize", revealCurrent);
+    return () => window.removeEventListener("resize", revealCurrent);
+  }, [active]);
 
   useEffect(() => {
     const headings = sections.map(({ id }) => document.getElementById(id));
@@ -83,7 +101,7 @@ export function TableOfContents({ sections }: { sections: Section[] }) {
   );
   return (
     <>
-      <aside className="toc toc-side">
+      <aside ref={sidebar} className="toc toc-side">
         <h2>{label}</h2>
         {links}
       </aside>

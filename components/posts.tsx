@@ -7,7 +7,7 @@ import { publicPath } from "@/lib/site";
 
 export function PostMeta({ post, linked = false }: { post: Post; linked?: boolean }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px] text-muted">
+    <div className="post-meta flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px] text-muted">
       {linked ? (
         <Link
           className="category hover:underline"
@@ -35,7 +35,8 @@ export function PostMeta({ post, linked = false }: { post: Post; linked?: boolea
   );
 }
 
-export function PostList({ posts }: { posts: Post[] }) {
+export function PostList({ posts, featured = false }: { posts: Post[]; featured?: boolean }) {
+  const Title = featured ? "h3" : "h2";
   if (!posts.length) return <p className="py-12 text-muted">还没有发布文章。</p>;
   return (
     <ul className="divide-y divide-line">
@@ -52,17 +53,15 @@ export function PostList({ posts }: { posts: Post[] }) {
                   src={publicPath(post.cover)}
                   alt=""
                   width={480}
-                  height={300}
-                  loading={index < 3 ? "eager" : "lazy"}
+                  height={post.section === "life" ? (post.category === "音乐" ? 480 : 720) : 300}
+                  loading={index < (featured ? 1 : 3) ? "eager" : "lazy"}
                   className={post.section === "life" ? "life-art" : "size-full object-cover"}
                 />
               </div>
             )}
             <div className="post-copy">
               <PostMeta post={post} />
-              <h2 className="my-2 text-[19px] leading-snug font-semibold tracking-tight group-hover:text-accent sm:my-2.5 sm:text-[23px]">
-                {post.title}
-              </h2>
+              <Title className="post-title">{post.title}</Title>
               <p className="line-clamp-2 text-sm leading-relaxed text-muted sm:text-[15px]">
                 {post.description}
               </p>

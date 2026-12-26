@@ -41,6 +41,10 @@ test("用键盘和侧边封面翻阅收藏，刷新后保留选择", async ({ pa
   await page.reload();
   await checkCaption(selected);
   for (let step = 2; step <= interests.length; step++) {
+    await expect(page.locator("button.right-print")).toHaveAttribute(
+      "data-cover",
+      interests[step % interests.length].slug,
+    );
     await next.click();
     const item = interests[step % interests.length];
     await checkCaption(item);
@@ -54,6 +58,15 @@ test("用键盘和侧边封面翻阅收藏，刷新后保留选择", async ({ pa
         .toBeGreaterThan(0);
     }
   }
+  await expect(page.locator(".outgoing")).toHaveCount(0);
+  const previous = interests.at(-1)!;
+  if (interests.length > 2) {
+    await expect(page.locator("button.left-print")).toHaveAttribute("data-cover", previous.slug);
+  }
+  await next.press("ArrowLeft");
+  await checkCaption(previous);
+  await next.press("ArrowRight");
+  await checkCaption(interests[0]);
   await expect(page.locator(".outgoing")).toHaveCount(0);
   const side = page.locator("button.right-print");
   if (await side.count()) {
@@ -115,8 +128,37 @@ test("滚动长文时显示阅读进度，动态偏好变化立即生效", async
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight / 3));
   await expect.poll(width).toBeGreaterThan(0);
   await expect.poll(width).toBeLessThan(1);
+  await page.locator(".prose").evaluate((body) =>
+    window.scrollBy({
+      top: Math.ceil(body.getBoundingClientRect().bottom - innerHeight),
+      behavior: "instant",
+    }),
+  );
+  await expect.poll(width).toBeCloseTo(1, 3);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect.poll(width).toBe(0);
+});
+
+test("短视窗下侧栏跟随正文，主标签悬停可读", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 480 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("posts/nextjs-rendering/");
+  const topic = page.locator(".tag-topic");
+  for (const mode of ["light", "dark"]) {
+    if (mode === "dark") await page.getByRole("button", { name: "切换深浅主题" }).click();
+    await topic.hover();
+    await expect(topic).toHaveCSS(
+      "color",
+      await page.locator("body").evaluate((el) => getComputedStyle(el).backgroundColor),
+    );
+  }
+  const finalLink = page.locator(".toc-side a").last();
+  await page
+    .locator(".prose h2")
+    .last()
+    .evaluate((el) => el.scrollIntoView());
+  await expect(finalLink).toHaveAttribute("aria-current", "location");
+  await expect(finalLink).toBeInViewport({ ratio: 0.95 });
 });
 
 // Relative URLs keep the GitHub Pages repository prefix in baseURL.
@@ -161,6 +203,30 @@ test("全文搜索可用键盘关闭、恢复焦点并打开匹配的文章", as
   await dialog.getByRole("link", { name: /React 的一次输入/ }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("React 的一次输入");
   await expect(dialog).toBeHidden();
+});
+
+test("键盘跳过导航，在全文搜索中切换并打开结果", async ({ page }) => {
+  await page.goto("./");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "跳到正文" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("main")).toBeFocused();
+  await page.keyboard.press("/");
+  const input = page.getByRole("searchbox", { name: "全文搜索" });
+  await input.fill("Vue");
+  const links = page.getByRole("dialog").getByRole("link");
+  await expect(links.nth(1)).toBeVisible();
+  await input.press("ArrowDown");
+  await input.press("ArrowDown");
+  await expect(links.nth(1)).toHaveAttribute("data-active", "");
+  await input.press("ArrowUp");
+  await expect(links.first()).toHaveAttribute("data-active", "");
+  await input.fill("React Fiber");
+  await expect(input).not.toHaveAttribute("aria-activedescendant");
+  await input.dispatchEvent("keydown", { key: "Enter", isComposing: true });
+  await expect(input).toBeFocused();
+  await input.press("Enter");
+  await expect(page.locator("h1")).toContainText("React 的一次输入");
 });
 
 test("搜索索引加载失败可重试，成功后再次打开无需重新请求", async ({ page }) => {
@@ -241,8 +307,12 @@ test("首页封面和全文搜索打开随笔，文章页保持独立", async ({
 });
 
 test("明信片编辑署名后重新生成本地预览", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 768 });
   await page.goto("projects/postcard/");
   await page.getByLabel("署名").fill("Siren");
-  await expect(page.getByRole("img", { name: /明信片：.*Siren/ })).toBeVisible();
+  const preview = page.getByRole("img", { name: /明信片：.*Siren/ });
+  await expect(preview).toBeVisible();
+  await expect.poll(() => preview.evaluate((img) => img.clientWidth)).toBeGreaterThan(230);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   await expect(page.getByRole("link", { name: "保存为 PNG" })).toHaveAttribute("href", /^blob:/);
 });

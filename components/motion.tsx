@@ -22,14 +22,17 @@ function entrance(animate: (node: HTMLElement) => void) {
 }
 
 export const enterIntro = entrance((node) => {
-  gsap
-    .timeline({ defaults: { ease: "power3.out", clearProps: "transform,opacity" } })
-    .from(node.children, { y: 10, duration: 0.42, stagger: 0.055 })
+  const intro = gsap
+    .timeline({ defaults: { ease: "expo.out", clearProps: "transform,opacity" } })
+    .from(node.querySelectorAll(".intro > *"), { y: 14, duration: 0.65, stagger: 0.07 })
     .from(
       node.querySelector("h1 span"),
       { scale: 0, rotation: -35, duration: 0.35, ease: "back.out(2)" },
       0.2,
     );
+  // The orbit and the stack move as a unit. Individual covers can turn immediately.
+  const prints = node.querySelector(".prints");
+  if (prints) intro.from(prints, { y: 12, rotation: 2, duration: 0.78 }, 0);
 });
 
 export const enterCaption = entrance((node) => {
@@ -41,6 +44,19 @@ export const enterCaption = entrance((node) => {
     clearProps: "transform,opacity",
   });
 });
+
+export function moveMarker(previous: HTMLElement, next: HTMLElement) {
+  if (!canAnimate() || previous === next) return;
+  const offset = previous.getBoundingClientRect().left - next.getBoundingClientRect().left;
+  const tween = gsap.fromTo(
+    next,
+    { "--marker-x": offset + "px" },
+    { "--marker-x": "0px", duration: 0.38, ease: "power3.out", clearProps: "--marker-x" },
+  );
+  return () => {
+    tween.revert();
+  };
+}
 
 export function highlightSection(heading: HTMLElement) {
   if (!canAnimate()) return;
@@ -66,6 +82,18 @@ export function turnPages(stage: HTMLElement, direction: number, finish: () => v
       ),
     );
     const timeline = gsap.timeline({ onComplete: finish });
+    timeline.to(
+      stage.querySelector(".orbit"),
+      {
+        rotation: -4 * direction,
+        transformOrigin: "50% 50%",
+        yoyo: true,
+        repeat: 1,
+        duration: 0.28,
+        ease: "sine.inOut",
+      },
+      0,
+    );
     for (const next of stage.querySelectorAll<HTMLElement>(":scope > [data-cover]")) {
       const old = previous.get(next.dataset.cover);
       const front = next.classList.contains("main-print");
@@ -158,19 +186,27 @@ export function InteractionMotion() {
           },
         });
       }
-      function hover(event: PointerEvent) {
-        if (!(event.target instanceof Element) || event.pointerType === "touch") return;
+      function hover(event: PointerEvent | FocusEvent) {
+        if (
+          !(event.target instanceof Element) ||
+          ("pointerType" in event && event.pointerType === "touch")
+        )
+          return;
         const link = event.target.closest("a, button");
         if (!link || (event.relatedTarget instanceof Node && link.contains(event.relatedTarget)))
           return;
-        const over = event.type === "pointerover";
+        const over = event.type === "pointerover" || event.type === "focusin";
+        if (event.type === "focusin" && !link.matches(":focus-visible")) return;
+        if (link.matches(".prints > [data-cover]")) {
+          move(link.querySelector(".print"), over, { y: over ? -6 : 0 });
+        }
         if (link.matches(".post-row")) {
           move(link.querySelector("img"), over, { scale: over ? 1.05 : 1 });
         }
-        if (link.matches(".post-row, .section-title a")) {
+        if (link.matches(".post-row, .section-title a, .shelf figcaption a")) {
           move(link.querySelector(":scope > svg"), over, {
             x: over ? 4 : 0,
-            y: over && link.matches(".post-row") ? -3 : 0,
+            y: over && !link.matches(".section-title a") ? -3 : 0,
           });
         }
         if (link.matches(".project-link")) {
@@ -181,20 +217,24 @@ export function InteractionMotion() {
           });
         }
         if (link.matches(".brand"))
-          move(link.querySelector(".brand-icon"), over, { rotation: over ? -9 : 0 });
-        if (
-          link.matches(
-            ".studio-picker button, .search-trigger, .shelf figcaption button, .icon-button, .nav-link",
-          )
-        ) {
+          move(link.querySelector(".brand-icon"), over, { scale: over ? 1.05 : 1 });
+        if (link.matches(".icon-button")) {
+          for (const icon of link.querySelectorAll("svg")) {
+            move(icon, over, { rotation: over ? 16 : 0 });
+          }
+        } else if (link.matches(".studio-picker button, .search-trigger, .to-top")) {
           move(link.querySelector("svg") ?? link, over, { y: over ? -2 : 0 });
         }
       }
       document.addEventListener("pointerover", hover);
       document.addEventListener("pointerout", hover);
+      document.addEventListener("focusin", hover);
+      document.addEventListener("focusout", hover);
       return () => {
         document.removeEventListener("pointerover", hover);
         document.removeEventListener("pointerout", hover);
+        document.removeEventListener("focusin", hover);
+        document.removeEventListener("focusout", hover);
         for (const target of active) {
           gsap.killTweensOf(target);
           gsap.set(target, { clearProps: "transform" });
@@ -211,13 +251,13 @@ export function ReadingProgress() {
 }
 
 function trackReading(bar: HTMLDivElement | null) {
-  const article = bar?.closest("article");
-  if (!bar || !article) return;
+  const prose = bar?.closest("article")?.querySelector(".prose");
+  if (!bar || !prose) return;
   const media = gsap.matchMedia();
   media.add(motionAllowed, () => {
     const scale = gsap.quickTo(bar, "scaleX", { duration: 0.2, ease: "power2.out" });
     const update = () => {
-      const end = article.getBoundingClientRect().bottom + window.scrollY - window.innerHeight;
+      const end = prose.getBoundingClientRect().bottom + window.scrollY - window.innerHeight;
       scale(end > 0 ? Math.min(1, Math.max(0, window.scrollY / end)) : 0);
     };
     update();

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -8,6 +8,7 @@ import Link from "next/link";
 import { Moon, Search, Sun } from "lucide-react";
 import type { SearchEntry } from "@/lib/search";
 import { publicPath, site } from "@/lib/site";
+import { moveMarker } from "./motion";
 
 const ArticleSearch = dynamic(() => import("./article-search"));
 
@@ -30,11 +31,20 @@ function toggleTheme() {
 
 export function Header() {
   const current = usePathname();
+  const nav = useRef<HTMLElement>(null);
+  const lastActive = useRef<HTMLAnchorElement | null>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const loading = useRef(false);
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState<SearchEntry[] | null>(null);
   const [failed, setFailed] = useState(false);
+
+  useLayoutEffect(() => {
+    const active = nav.current?.querySelector<HTMLAnchorElement>("a[aria-current]") ?? null;
+    const previous = lastActive.current;
+    lastActive.current = active;
+    if (previous && active) return moveMarker(previous, active);
+  }, [current]);
 
   useEffect(() => {
     function handleShortcut(event: KeyboardEvent) {
@@ -85,14 +95,14 @@ export function Header() {
             className="brand-icon"
             src={publicPath("/icon.png")}
             unoptimized
-            width={54}
-            height={54}
+            width={36}
+            height={36}
             alt=""
           />
           {site.brand}
         </Link>
         <div className="navigation">
-          <nav aria-label="主导航">
+          <nav ref={nav} aria-label="主导航">
             {navigation.map(([href, label]) => {
               const active = href === "/" ? current === href : current.startsWith(href);
               return (

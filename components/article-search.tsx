@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type RefObject } from "react";
+import { useId, useMemo, useState, type KeyboardEvent, type RefObject } from "react";
 import { ArrowUpRight, SearchX, X } from "lucide-react";
 import { searchPosts, type SearchEntry } from "@/lib/search";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "./ui/dialog";
@@ -23,7 +23,40 @@ export default function ArticleSearch({
   trigger,
 }: ArticleSearchProps) {
   const [query, setQuery] = useState("");
-  const results = index ? searchPosts(index, query) : [];
+  const [active, setActive] = useState<number | null>(null);
+  const results = useMemo(() => (index ? searchPosts(index, query) : []), [index, query]);
+  const listId = useId();
+  const resultId = (position: number) => `${listId}-${position}`;
+
+  function navigateResults(event: KeyboardEvent<HTMLInputElement>) {
+    // Some IMEs finish composition just before dispatching the confirming Enter.
+    if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
+    if (
+      !results.length ||
+      event.defaultPrevented ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey
+    )
+      return;
+
+    if (event.key === "Enter") {
+      event.preventDefault();
+      if (!event.repeat) document.getElementById(resultId(active ?? 0))?.click();
+      return;
+    }
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    event.preventDefault();
+    const next =
+      event.key === "ArrowDown"
+        ? ((active ?? -1) + 1) % results.length
+        : ((active ?? 0) + results.length - 1) % results.length;
+    setActive(next);
+    document
+      .getElementById(resultId(next))
+      ?.scrollIntoView({ block: "nearest", behavior: "instant" });
+  }
 
   return (
     <Dialog
@@ -39,7 +72,15 @@ export default function ArticleSearch({
             label="全文搜索"
             placeholder="搜索标题、正文或标签"
             value={query}
-            onChange={setQuery}
+            aria-controls={results.length ? listId : undefined}
+            aria-describedby={results.length ? `${listId}-hint` : undefined}
+            aria-activedescendant={active === null ? undefined : resultId(active)}
+            onKeyDown={navigateResults}
+            onBlur={() => setActive(null)}
+            onChange={(value) => {
+              setActive(null);
+              setQuery(value);
+            }}
           />
           <DialogClose className="search-close" aria-label="关闭搜索">
             <kbd className="hidden sm:block">Esc</kbd>
@@ -65,14 +106,19 @@ export default function ArticleSearch({
           </div>
         ) : (
           <>
-            <p role="status" className="px-5 pt-4 pb-2 text-xs text-muted sm:px-6">
-              {query.trim() ? `找到 ${results.length} 篇文章` : "最新文章"}
-            </p>
-            <ul key={query} className="search-results">
-              {results.map(({ post, snippet }) => (
+            <div className="flex items-center justify-between px-5 pt-4 pb-2 text-xs text-muted sm:px-6">
+              <p role="status">{query.trim() ? `找到 ${results.length} 篇文章` : "最新文章"}</p>
+              <span id={`${listId}-hint`} className="hidden sm:inline">
+                ↑↓ 选择　Enter 打开
+              </span>
+            </div>
+            <ul key={query} id={listId} className="search-results">
+              {results.map(({ post, snippet }, position) => (
                 <li key={`${post.section}/${post.slug}`}>
                   <Link
-                    className="search-result group"
+                    id={resultId(position)}
+                    data-active={active === position ? "" : undefined}
+                    className="search-result group data-active:bg-accent/10 data-active:inset-ring-1 data-active:inset-ring-accent/50"
                     href={`/${post.section}/${post.slug}`}
                     onClick={onClose}
                   >
@@ -88,7 +134,7 @@ export default function ArticleSearch({
                       <ArrowUpRight
                         aria-hidden
                         size={17}
-                        className="shrink-0 text-muted group-hover:text-accent"
+                        className="shrink-0 text-muted group-hover:text-accent group-data-active:text-accent"
                       />
                     </span>
                     <span className="mt-1 line-clamp-2 text-sm leading-relaxed text-secondary wrap-anywhere">

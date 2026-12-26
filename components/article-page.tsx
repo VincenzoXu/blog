@@ -52,13 +52,13 @@ export default async function Article(props: Props) {
       <ReadingProgress />
       <Link
         href={back}
-        className="inline-flex items-center gap-2 text-sm text-muted hover:text-accent"
+        className="inline-flex min-h-11 items-center gap-2 text-sm text-muted hover:text-accent"
       >
         <ArrowLeft size={16} /> {life ? "生活随笔" : "全部文章"}
       </Link>
-      <div className="mt-9 flex items-center justify-between gap-5">
-        <div>
-          <h1 className="mb-5 text-3xl leading-snug font-bold tracking-tight sm:text-4xl">
+      <div className="mt-4 flex items-center justify-between gap-5 sm:mt-6">
+        <div className="min-w-0">
+          <h1 className="mb-4 text-3xl leading-snug font-bold tracking-tight sm:mb-5 sm:text-4xl">
             {post.title}
           </h1>
           <PostMeta post={post} linked />
@@ -81,12 +81,12 @@ export default async function Article(props: Props) {
             alt=""
             src={publicPath(post.cover)}
             width={192}
-            height={288}
+            height={post.category === "音乐" ? 192 : 288}
             unoptimized
           />
         )}
       </div>
-      <div className="mt-8 border-t border-line pt-8">
+      <div className="mt-6 border-t border-line pt-6 sm:mt-8 sm:pt-8">
         <ArticleBody content={content} format={format} section={post.section} />
       </div>
       <Link

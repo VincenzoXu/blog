@@ -7,7 +7,7 @@ import { publicPath } from "@/lib/site";
 
 export function SectionTitle({ title, href, more }: { title: string; href: string; more: string }) {
   return (
-    <div className="section-title flex items-center justify-between border-b border-line pb-5">
+    <div className="section-title flex items-center justify-between">
       <h2 className="section-heading">{title}</h2>
       <Link
         href={href}

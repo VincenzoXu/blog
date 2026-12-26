@@ -58,24 +58,25 @@ function Cover({ item }: { item: Interest }) {
 function layout(current: Interest, interests: Interest[]) {
   const index = interests.indexOf(current);
   const at = (offset: number) => interests[(index + offset + interests.length) % interests.length];
-  // Keep several interests visible even when a category holds multiple albums.
-  const others = [...interests.slice(index + 1), ...interests.slice(0, index)];
-  const different = others.filter((item) => item.category !== current.category);
-  const right = different[0] ?? others[0];
-  const left =
-    different.findLast((item) => item.category !== right?.category) ??
-    others.findLast((item) => item !== right);
-  return { left, right, at };
+  // Keep the stack in reading order. With two entries the same neighbour only appears once.
+  return {
+    left: interests.length > 2 ? at(-1) : null,
+    right: interests.length > 1 ? at(1) : null,
+    at,
+  };
 }
 
 function Shelf({ current, interests }: { current: Interest; interests: Interest[] }) {
   const { left, right, at } = layout(current, interests);
   const stage = useRef<HTMLDivElement>(null);
+  const start = useRef<{ clientX: number; clientY: number } | null>(null);
+  const swiped = useRef(false);
   const [turn, setTurn] = useState<{ previous: Interest; direction: number } | null>(null);
 
-  function select(item: Interest, direction: number) {
+  function select(direction: number) {
+    if (interests.length < 2) return;
     setTurn(canAnimate() ? { previous: current, direction } : null);
-    choose(item, interests[0].id);
+    choose(at(direction), interests[0].id);
   }
 
   useLayoutEffect(() => {
@@ -85,8 +86,56 @@ function Shelf({ current, interests }: { current: Interest; interests: Interest[
 
   const previous = turn && layout(turn.previous, interests);
   return (
-    <figure className="shelf" aria-label="兴趣收藏">
-      <div className="prints" ref={stage}>
+    <figure
+      className="shelf"
+      aria-label="兴趣收藏"
+      onKeyDown={(event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        event.preventDefault();
+        select(event.key === "ArrowLeft" ? -1 : 1);
+      }}
+    >
+      <div
+        className="prints"
+        ref={stage}
+        onPointerDown={() => {
+          swiped.current = false;
+        }}
+        onTouchStart={({ touches }) => {
+          start.current = touches.length === 1 ? touches[0] : null;
+        }}
+        onTouchEnd={({ changedTouches }) => {
+          if (!start.current) return;
+          const dx = changedTouches[0].clientX - start.current.clientX;
+          const dy = changedTouches[0].clientY - start.current.clientY;
+          start.current = null;
+          if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+          swiped.current = true;
+          select(dx < 0 ? 1 : -1);
+        }}
+        onClickCapture={(event) => {
+          if (swiped.current && event.detail) {
+            swiped.current = false;
+            event.preventDefault();
+            event.stopPropagation();
+          }
+        }}
+      >
+        <svg aria-hidden className="orbit" viewBox="0 0 600 330" fill="none">
+          <g transform="rotate(-16 300 165)">
+            <ellipse
+              cx="300"
+              cy="165"
+              rx="334"
+              ry="122"
+              stroke="currentColor"
+              vectorEffect="non-scaling-stroke"
+            />
+            <circle cx="4" cy="221.5" r="5" fill="currentColor" />
+            <circle cx="623" cy="134" r="4" fill="currentColor" />
+          </g>
+        </svg>
         {turn && previous && (
           <div className="outgoing" inert aria-hidden>
             {previous.left && (
@@ -109,7 +158,7 @@ function Shelf({ current, interests }: { current: Interest; interests: Interest[
             className="side-print left-print"
             data-cover={left.id}
             aria-label={`查看${left.label}`}
-            onClick={() => select(left, -1)}
+            onClick={() => select(-1)}
           >
             <Cover item={left} />
           </button>
@@ -127,7 +176,7 @@ function Shelf({ current, interests }: { current: Interest; interests: Interest[
             className="side-print right-print"
             data-cover={right.id}
             aria-label={`查看${right.label}`}
-            onClick={() => select(right, 1)}
+            onClick={() => select(1)}
           >
             <Cover item={right} />
           </button>
@@ -135,7 +184,7 @@ function Shelf({ current, interests }: { current: Interest; interests: Interest[
       </div>
       <figcaption>
         {interests.length > 1 && (
-          <button aria-label="上一件收藏" onClick={() => select(at(-1), -1)}>
+          <button aria-label="上一件收藏" onClick={() => select(-1)}>
             <ArrowLeft size={18} />
           </button>
         )}
@@ -148,7 +197,7 @@ function Shelf({ current, interests }: { current: Interest; interests: Interest[
           </span>
         </span>
         {interests.length > 1 && (
-          <button aria-label="下一件收藏" onClick={() => select(at(1), 1)}>
+          <button aria-label="下一件收藏" onClick={() => select(1)}>
             <ArrowRight size={18} />
           </button>
         )}
@@ -163,8 +212,8 @@ export function Collection({ interests }: { interests: Interest[] }) {
   const current =
     (latest === interests[0]?.id && interests.find((item) => item.id === id)) || interests[0];
   return (
-    <section className="hero shell" aria-label="个人介绍">
-      <div className="intro" ref={enterIntro}>
+    <section className="hero shell" aria-label="个人介绍" ref={enterIntro}>
+      <div className="intro">
         <h1>
           {site.name}
           <span>.</span>
@@ -172,7 +221,7 @@ export function Collection({ interests }: { interests: Interest[] }) {
         <p>
           {site.intro}
           <br />
-          {current ? "点开封面，读读我的生活随笔。" : "欢迎翻阅我的文章和项目。"}
+          {current ? "也记下喜欢的游戏、专辑和电影。" : "欢迎翻阅我的文章和项目。"}
         </p>
       </div>
       {current && <Shelf current={current} interests={interests} />}

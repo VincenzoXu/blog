@@ -1,10 +1,13 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, type ComponentProps } from "react";
 import { Search, X } from "lucide-react";
 import { Input } from "./input";
 
-type SearchFieldProps = {
+type SearchFieldProps = Pick<
+  ComponentProps<"input">,
+  "onKeyDown" | "onBlur" | "aria-controls" | "aria-activedescendant" | "aria-describedby"
+> & {
   label: string;
   placeholder: string;
   value: string;
@@ -12,12 +15,20 @@ type SearchFieldProps = {
   compact?: boolean;
 };
 
-export function SearchField({ label, placeholder, value, onChange, compact }: SearchFieldProps) {
+export function SearchField({
+  label,
+  placeholder,
+  value,
+  onChange,
+  compact,
+  ...inputProps
+}: SearchFieldProps) {
   const input = useRef<HTMLInputElement>(null);
   return (
     <div className={compact ? "search-field search-field-small" : "search-field"}>
       <Search size={compact ? 16 : 20} aria-hidden />
       <Input
+        {...inputProps}
         ref={input}
         type="search"
         aria-label={label}

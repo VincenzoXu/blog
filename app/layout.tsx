@@ -3,7 +3,7 @@ import localFont from "next/font/local";
 import { InteractionMotion } from "@/components/motion";
 import Link from "next/link";
 import { Header } from "@/components/header";
-import { Rss } from "lucide-react";
+import { ArrowUp, Rss } from "lucide-react";
 import { publicPath, site } from "@/lib/site";
 import "./globals.css";
 import "./showcase.css";
@@ -42,15 +42,20 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className={`${display.variable} ${text.variable} flex min-h-dvh flex-col`}>
+      <body id="top" className={`${display.variable} ${text.variable} flex min-h-dvh flex-col`}>
+        <a className="skip-link" href="#main">
+          跳到正文
+        </a>
         <InteractionMotion />
         <Header />
-        <main className="flex-1">{children}</main>
-        <footer className="shell mt-16 flex justify-between border-t border-line py-8 text-sm text-muted">
+        <main id="main" tabIndex={-1} className="flex-1 outline-none">
+          {children}
+        </main>
+        <footer className="shell site-footer">
           <span>
             © {new Date().getFullYear()} {site.name}
           </span>
-          <div className="flex gap-5">
+          <div>
             <a
               href={publicPath("/rss.xml")}
               className="inline-flex items-center gap-1.5 hover:text-accent"
@@ -60,6 +65,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Link href="/about" className="hover:text-ink">
               关于本站
             </Link>
+            <a href="#top" className="to-top" aria-label="返回顶部">
+              <ArrowUp size={18} aria-hidden />
+            </a>
           </div>
         </footer>
       </body>
